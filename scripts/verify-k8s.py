@@ -46,6 +46,19 @@ deployment = docs["deployment.yaml"][0]
 pod_spec = deployment["spec"]["template"]["spec"]
 container = pod_spec["containers"][0]
 
+# ── NC-2: the runtime is single-writer, so the deployment must run one replica ──
+#
+# DurableStore rewrites one JSON document whole on every change behind a
+# process-lifetime writer lock, and the tenant registry is in-memory. A second
+# replica is a second writer that silently drops the other's records. This gate
+# pins spec.replicas to 1 until the ADR-015 shared-store adapter lands; raising
+# it without that adapter is a correctness bug, not capacity.
+check(
+    deployment["spec"].get("replicas") == 1,
+    "spec.replicas must be 1: the single-writer ledger (NC-2) forbids a second writer",
+    str(deployment["spec"].get("replicas")),
+)
+
 # Readiness must not be the liveness path. /health answers 200 whenever the process is
 # alive, so a pod missing its configuration would still be sent traffic.
 check(
@@ -293,12 +306,23 @@ for name in ("deployment.yaml", "hpa.yaml", "ingress.yaml", "configmap.yaml", "n
             str(doc.get("metadata", {}).get("namespace")),
         )
 
-# The HPA must not be able to scale to zero, which would make the service unavailable.
+# ── NC-2: the HPA must not scale writers ──────────────────────────────────────────
+#
+# The ledger is single-writer, so any minReplicas above 1 or any maxReplicas above 1
+# adds a writer that silently drops the other's records. Both are pinned to 1 until
+# the ADR-015 shared-store adapter lands and is verified. The usual
+# keep-a-second-pod-available rule does not apply to a service that is correct
+# with exactly one writer and corrupt with two.
 hpa = docs["hpa.yaml"][0]
-check(hpa["spec"]["minReplicas"] >= 2, "minReplicas must keep a second pod available during a rollout")
 check(
-    hpa["spec"]["maxReplicas"] > hpa["spec"]["minReplicas"],
-    "maxReplicas must exceed minReplicas or the HPA is inert",
+    hpa["spec"]["minReplicas"] == 1,
+    "HPA minReplicas must be 1: the single-writer ledger (NC-2) forbids a second writer",
+    str(hpa["spec"]["minReplicas"]),
+)
+check(
+    hpa["spec"]["maxReplicas"] == 1,
+    "HPA maxReplicas must be 1: the single-writer ledger (NC-2) forbids autoscaled writers",
+    str(hpa["spec"]["maxReplicas"]),
 )
 
 if failures:
