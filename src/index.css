@@ -1,1 +1,21 @@
 @import "tailwindcss";
+
+/**
+ * Design system (Stage A of the Stitch port).
+ *
+ * Conventions extracted from the Stitch reference
+ * (`proposed UI from Stitch/stitch_product_ui_enhancement/code.html`), adapted to
+ * the repo's Tailwind v4 setup. No CDN, no webfonts: the reference pulls
+ * Tailwind v3 and Inter/JetBrains Mono from Google Fonts at runtime, which the
+ * shipped UI must not do (offline build, supply chain, egress). The reference
+ * stays a visual guide only; this file is the production entry.
+ *
+ * Kept deliberately narrow: the dashboard's identity is the existing slate +
+ * indigo surfaces, a system font stack, and one radius scale. Nothing here
+ * invents product claims; it only names layout tokens.
+ */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}

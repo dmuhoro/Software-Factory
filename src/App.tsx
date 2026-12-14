@@ -18,7 +18,6 @@ import {
   Play,
   FileText,
   Server,
-  Boxes,
   Lock,
   Download,
   Check,
@@ -40,6 +39,8 @@ import { TenantSettingsToggle } from './components/TenantSettingsToggle';
 import { LoopControlPanel } from './components/LoopControlPanel';
 import { GrillIntakePanel } from './components/GrillIntakePanel';
 import { ComparePayloadsModal } from './components/ComparePayloadsModal';
+import { AppShell, ShellNotice, ShellTab } from './components/AppShell';
+import { CapabilitiesPanel } from './components/CapabilitiesPanel';
 import { downloadTenantAuditReport } from './utils/reportGenerator';
 
 interface TelemetryResult {
@@ -82,6 +83,7 @@ export default function App() {
   // hardcoded label: the whole point is that a live URL states which build it is serving.
   const [appVersion, setAppVersion] = useState<string>('unknown');
   const [healthLoading, setHealthLoading] = useState<boolean>(false);
+  const [healthError, setHealthError] = useState<string | null>(null);
 
   // Execution History Logs
   const [executionLogs, setExecutionLogs] = useState<TelemetryExecutionLog[]>([]);
@@ -197,9 +199,15 @@ export default function App() {
     setHealthLoading(true);
     try {
       const hRes = await fetch('/api/factory/health');
+      // An unhealthy server answers 503 *with* a payload; only a missing or
+      // unreadable body is a client-side failure. `ok`-only handling hid the
+      // unhealthy state behind "connecting…" forever.
+      const hJson: any = await hRes.json().catch(() => null);
 
-      if (hRes.ok) {
-        const hJson = await hRes.json();
+      if (!hJson || typeof hJson.status !== 'string') {
+        setHealthError(`Health endpoint answered ${hRes.status} without a readable payload; showing last known state.`);
+      } else {
+        setHealthError(null);
         setLastUpdatedTime(new Date().toLocaleTimeString());
         if (typeof hJson.version === 'string') setAppVersion(hJson.version);
         if (hJson.systemHealth) {
@@ -219,8 +227,8 @@ export default function App() {
           });
         }
       }
-    } catch {
-      // offline or startup
+    } catch (err) {
+      setHealthError(err instanceof Error ? err.message : 'Health request failed; showing last known state.');
     } finally {
       setHealthLoading(false);
     }
@@ -293,7 +301,7 @@ export default function App() {
       metadata: {
         sourceSystem: 'MissionControl-WebClient',
         region: 'europe-west2',
-        clientVersion: '3.2.0',
+        clientVersion: appVersion,
         idempotencyKey: `idem_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       },
       payload: forceMalformed ? { corruptedPayloadKey: null, missingRequiredFields: true } : currentPayload,
@@ -400,7 +408,6 @@ export default function App() {
       structuredOutput: log.structuredOutput,
       audit: {
         tokens: log.tokensConsumed,
-        model: 'gemini-1.5-pro',
       },
       error: log.error,
     });
@@ -412,8 +419,7 @@ export default function App() {
     const exportData = {
       exportMetadata: {
         exportedAt: new Date().toISOString(),
-        system: 'Software Factory Multi-Tenant B2B Platform v3.2.0',
-        auditStandard: 'SOC2-TypeII-HIPAA-ISO27001',
+        system: `Software Factory control plane v${appVersion}`,
       },
       executionRecord: executionResult,
     };
@@ -476,87 +482,42 @@ export default function App() {
     });
   };
 
+  const shellTabs: ShellTab[] = [
+    { id: 'stream', label: 'Telemetry Stream & Logs', icon: Terminal },
+    { id: 'appwrite', label: 'Appwrite Multi-Tenant DB', icon: Database },
+    { id: 'gemini', label: 'Gemini JSON Schemas', icon: Cpu },
+    { id: 'governance', label: 'Constitution & ADRs', icon: FileText },
+    { id: 'loop', label: 'Unattended Loop', icon: Play },
+    { id: 'intake', label: 'Interactive Intake', icon: MessageCircleQuestion },
+  ];
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-indigo-500 selection:text-white">
-      {/* Top Enterprise Control Bar */}
-      <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md px-6 py-4 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-sky-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
-              <Boxes className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-semibold text-lg tracking-tight text-white">SOFTWARE FACTORY</h1>
-                <span
-                  className="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-indigo-950 text-indigo-300 border border-indigo-800"
-                  title="Version reported by the running server, read from its own package.json"
-                >
-                  v{appVersion}
-                </span>
-              </div>
-              <p className="text-xs text-slate-400">
-                Multi-Tenant B2B SaaS Control Plane • Node runtime • Durable ledger + Gemini Structured AI
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/80 text-xs">
-              <span className={`w-2 h-2 rounded-full ${healthData?.status === 'unhealthy' ? 'bg-rose-400' : healthData?.status === 'degraded' ? 'bg-amber-400' : 'bg-emerald-400'} animate-pulse`}></span>
-              <span className="text-slate-300 font-mono">
-                {healthData ? `Readiness: ${healthData.status}` : 'Readiness: connecting…'}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/80 text-xs">
-              <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" />
-              <span className="text-slate-300 font-mono">Zero Conflation: Enforced</span>
-            </div>
-            <button
-              onClick={fetchHealthAndMetrics}
-              disabled={healthLoading}
-              className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 hover:text-white transition"
-              title="Refresh Engine Telemetry"
-            >
-              <RefreshCw className={`w-4 h-4 ${healthLoading ? 'animate-spin text-indigo-400' : ''}`} />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Navigation Sub-header */}
-      <div className="border-b border-slate-800 bg-slate-900/40 px-6">
-        <div className="max-w-7xl mx-auto flex gap-2 overflow-x-auto py-2">
-          {[
-            { id: 'stream', label: 'Telemetry Stream & Logs', icon: Terminal },
-            { id: 'appwrite', label: 'Appwrite Multi-Tenant DB', icon: Database },
-            { id: 'gemini', label: 'Gemini JSON Schemas', icon: Cpu },
-            { id: 'governance', label: 'Constitution & ADRs', icon: FileText },
-            { id: 'loop', label: 'Unattended Loop', icon: Play },
-            { id: 'intake', label: 'Interactive Intake', icon: MessageCircleQuestion },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium transition-all ${
-                  active
-                    ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/30'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Main Workspace */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-6 space-y-6">
+    <AppShell
+      version={appVersion}
+      readiness={healthData?.status ?? 'connecting'}
+      refreshing={healthLoading}
+      onRefresh={fetchHealthAndMetrics}
+      tabs={shellTabs}
+      activeTab={activeTab}
+      onTabChange={(id) => setActiveTab(id as typeof activeTab)}
+      overlay={
+        <ComparePayloadsModal
+          isOpen={showCompareModal}
+          onClose={() => setShowCompareModal(false)}
+          currentPayload={(() => {
+            try {
+              return JSON.parse(payloadText);
+            } catch {
+              return null;
+            }
+          })()}
+          lastSuccessfulPayload={lastSuccessfulPayload}
+          onRestoreLastSuccessful={(restored) => {
+            setPayloadText(JSON.stringify(restored, null, 2));
+          }}
+        />
+      }
+    >
+      {/* Header, navigation, and main wrapper render in AppShell; tab content follows. */}
         {/* TAB 6: UNATTENDED LOOP CONTROL PLANE */}
         {activeTab === 'loop' && <LoopControlPanel />}
 
@@ -567,6 +528,9 @@ export default function App() {
         {activeTab === 'stream' && (
           <div className="space-y-6">
             {/* Runtime health - real readiness checks, memory and uptime only */}
+            {healthError ? (
+              <ShellNotice kind="error" title="Health check failed." detail={healthError} />
+            ) : null}
             <HealthDashboard
               health={healthData}
               loading={healthLoading}
@@ -1295,30 +1259,14 @@ export const REAL_ESTATE_RESPONSE_SCHEMA = {
                 </div>
               </div>
 
-              {/* Sprints & ADRs */}
+              {/* Declared capabilities, read from the server (replaces the hardcoded ADR list; ADR-003 was superseded by ADR-016) */}
+              <CapabilitiesPanel />
+              {/* Sprints */}
               <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-5 space-y-3">
                 <div className="flex items-center gap-2 text-white font-semibold text-sm">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span>Architecture Decision Records (ADRs) & Sprints</span>
+                  <span>Sprints</span>
                 </div>
-                <div className="space-y-2 text-xs">
-                  {[
-                    { id: 'ADR-001', title: 'Multi-Tenant Appwrite Database Partitioning', status: 'Accepted' },
-                    { id: 'ADR-002', title: 'Gemini Structured Output Protocol & Type Enums', status: 'Accepted' },
-                    { id: 'ADR-003', title: 'Rust & Tokio Concurrency Pipeline Engine', status: 'Accepted' },
-                  ].map((adr) => (
-                    <div key={adr.id} className="bg-slate-950 p-3 rounded-lg border border-slate-800 flex items-center justify-between">
-                      <div>
-                        <span className="font-mono text-indigo-400 font-semibold">{adr.id}: </span>
-                        <span className="text-slate-200">{adr.title}</span>
-                      </div>
-                      <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-emerald-950 text-emerald-300 border border-emerald-800">
-                        {adr.status}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
                 <div className="pt-2 border-t border-slate-800">
                   <span className="text-xs font-semibold text-slate-300 block mb-2">Sprint Roadmap Progress:</span>
                   <div className="grid grid-cols-2 gap-2 text-xs font-mono">
@@ -1344,24 +1292,6 @@ export const REAL_ESTATE_RESPONSE_SCHEMA = {
             </div>
           </div>
         )}
-      </main>
-
-      {/* Compare Payloads & Schema Drift Modal */}
-      <ComparePayloadsModal
-        isOpen={showCompareModal}
-        onClose={() => setShowCompareModal(false)}
-        currentPayload={(() => {
-          try {
-            return JSON.parse(payloadText);
-          } catch {
-            return null;
-          }
-        })()}
-        lastSuccessfulPayload={lastSuccessfulPayload}
-        onRestoreLastSuccessful={(restored) => {
-          setPayloadText(JSON.stringify(restored, null, 2));
-        }}
-      />
-    </div>
+    </AppShell>
   );
 }
