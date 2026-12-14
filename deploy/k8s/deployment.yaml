@@ -7,9 +7,11 @@ metadata:
     app.kubernetes.io/name: software-factory-runtime
     app.kubernetes.io/part-of: b2b-saas-platform
 spec:
-  # The runtime is stateless: partitions live in Appwrite and credentials are read at
-  # startup, so horizontal scaling does not contend for a writer.
-  replicas: 5
+  # The runtime is single-writer by construction (NC-2): a JSON ledger rewritten whole
+  # on every change plus an in-memory tenant registry. A second writer silently drops
+  # the other's records, so this deployment must run exactly one replica until the
+  # ADR-015 shared-store adapter lands and is verified.
+  replicas: 1
   revisionHistoryLimit: 10
   strategy:
     type: RollingUpdate
@@ -36,7 +38,8 @@ spec:
         fsGroup: 10001
         seccompProfile:
           type: RuntimeDefault
-      # Spread replicas so losing a node or a zone cannot take the whole service with it.
+      # Single replica by NC-2 (see spec.replicas): kept so a future scale-up still
+      # spreads, but today there is only one pod to place.
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname

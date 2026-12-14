@@ -8,8 +8,10 @@ spec:
     apiVersion: apps/v1
     kind: Deployment
     name: software-factory-runtime
-  minReplicas: 3
-  maxReplicas: 50
+  # Single-writer ledger (NC-2): the HPA must not scale writers. Pinned at 1/1 until
+  # the ADR-015 shared-store adapter lands and is verified.
+  minReplicas: 1
+  maxReplicas: 1
   metrics:
     - type: Resource
       resource:
