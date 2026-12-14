@@ -2,6 +2,39 @@
 
 All notable architectural and code modifications are documented here.
 
+## [Unreleased] — Sprint 36 execution mandate (uncommitted, NOT VERIFIED)
+
+### Fixed
+- **Single-writer deployment contradiction (NC-2).** `deploy/k8s/deployment.yaml`
+  `replicas: 5` → `1` with the stateless-scaling comment corrected;
+  `deploy/k8s/hpa.yaml` min/max → `1`/`1`. `scripts/verify-k8s.py` now fails
+  when `spec.replicas`, HPA `minReplicas`, or HPA `maxReplicas` differ from 1,
+  until the ADR-015 shared-store adapter lands and is verified.
+- **Stale governance claim.** The dashboard's governance tab hardcoded ADR-003
+  as Accepted; ADR-016 superseded it. The tab now renders
+  `GET /api/factory/capabilities` from the running server instead.
+- **Fabricated client strings.** Telemetry metadata no longer sends a hardcoded
+  `clientVersion: '3.2.0'` (now the server-reported version); reselecting a log
+  no longer invents `model: 'gemini-1.5-pro'`; the audit export no longer claims
+  `SOC2-TypeII-HIPAA-ISO27001` or a fixed product version.
+- **Hidden unhealthy state.** The dashboard only read the health body on HTTP
+  200, so an unhealthy server (503 *with* a payload) displayed
+  "connecting…" forever and failures were swallowed. The stream tab now parses
+  any readable payload, reports 503 state honestly, and surfaces fetch
+  failures in a `ShellNotice` instead of silence.
+
+### Added
+- **Mission Control shell (Stitch port, Stage A).** `src/components/AppShell.tsx`:
+  props-driven brand bar (server-reported version, readiness, refresh), tab
+  navigation, `<main>`, and overlay slot, plus a `ShellNotice`
+  loading/empty/error/unavailable surface. `src/index.css` gains Tailwind v4
+  `@theme` system font stacks. No CDN, no webfonts, no mock data. The Stitch
+  `code.html` stays a reference and is never served.
+- **Live capabilities panel.** `src/components/CapabilitiesPanel.tsx`:
+  credential-in-memory form, `ShellNotice` states, live entries with proof
+  commands and blocked entries with owners. 401/403 surfaces as unavailable
+  without echoing the credential.
+
 ## [4.17.0] - 2026-10-22
 
 ### Added
