@@ -209,6 +209,13 @@ export const CAPABILITIES: readonly CapabilityEntry[] = [
     proves: 'npm run verify:tool-agnostic-boundary',
   },
   {
+    id: 'ai-eval-harness',
+    title: 'AI eval benchmark harness & regression gate',
+    status: 'live',
+    summary: 'Runs a fixed, deterministic benchmark suite of seeded tasks and scores pass rate, retries, wall-clock, and token/latency/cost per task. Offline by default (no live model, no network, no secrets); live-model runs are operator-opt-in. Fails closed on regression or budget/forbidden-edit breach and emits a machine-readable scorecard. Unknown cost is reported as unknown, never as zero.',
+    proves: 'npm run verify:eval',
+  },
+  {
     id: 'ast-structural-verification',
     title: 'AST structural verification gate (Layer 2)',
     status: 'live',

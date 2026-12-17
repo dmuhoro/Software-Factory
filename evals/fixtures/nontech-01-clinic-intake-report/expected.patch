@@ -1,0 +1,22 @@
+--- a/summarize.js
++++ b/summarize.js
+@@ -3,13 +3,17 @@
+ function summarize(csvText) {
+   const lines = csvText.trim().split('\n').slice(1);
+   const departments = {};
+-  // BUG: does not reject invalid rows
++  let invalidRows = 0;
+   for (const line of lines) {
+     const [date, department, fee] = line.split(',');
+     const amount = Number(fee);
++    if (!date || !department || !Number.isFinite(amount) || amount < 0) {
++      invalidRows += 1;
++      continue;
++    }
+     if (!departments[department]) departments[department] = { visits: 0, totalFees: 0 };
+     departments[department].visits += 1;
+     departments[department].totalFees += amount;
+   }
+-  return { departments, invalidRows: 0 };
++  return { departments, invalidRows };
+ }

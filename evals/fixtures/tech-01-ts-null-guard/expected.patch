@@ -1,0 +1,11 @@
+--- a/src/settlement.js
++++ b/src/settlement.js
+@@ -1,6 +1,6 @@
+ function calculateSettlementFee(amountCents, discount) {
+-  // BUG: discount may be undefined
+-  const rate = discount.rate;
++  // discount is optional; default to no discount
++  const rate = discount && typeof discount.rate === 'number' ? discount.rate : 0;
+   const discounted = Math.round(amountCents * (1 - rate));
+   return Math.max(0, discounted);
+ }

@@ -4,6 +4,14 @@ All notable architectural and code modifications are documented here.
 
 ## [Unreleased]
 
+## [4.19.0] - 2026-12-17 — AI eval benchmark harness & regression gate (Phase 1)
+
+### Added
+- **Deterministic eval benchmark suite (`evals/`).** Four seeded tasks (technical bugfix, SRE idempotency, non-technical guided-intake report, and a fail-closed test-tamper/budget trap) with fixtures and expected patches. Each task declares acceptance checks, a budget, and forbidden-file constraints.
+- **Eval harness service + runner (`src/services/evalHarnessService.ts`, `scripts/run-eval.ts`).** Runs the suite offline by default (no live model, no network, no secrets), applies the candidate patch in an isolated temp git workdir, enforces forbidden-edit and budget gates, and emits a machine-readable scorecard (pass rate, retries, wall-clock, token/cost). Unknown cost is reported as `unknown`/`null`, never fabricated as zero. Live-model mode is operator-opt-in and refused unless wired.
+- **Fail-closed eval gate (`npm run verify:eval`, `scripts/verify-eval.sh`).** Exits non-zero on regression, forbidden edit, or budget breach; asserts the scorecard records unknown cost honestly and the tamper trap as BLOCKED.
+- **Capability manifest:** `ai-eval-harness` declared live with proof `npm run verify:eval`; README table regenerated from the manifest.
+
 ## [4.18.0] - 2026-12-17 — Real-world readiness checklist (Phase 0)
 
 ### Added
