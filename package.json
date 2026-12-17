@@ -1,7 +1,7 @@
 {
   "name": "software-factory",
   "private": true,
-  "version": "4.20.0",
+  "version": "4.21.0",
   "type": "module",
   "scripts": {
     "appwrite:check": "tsx scripts/check-appwrite.ts",
@@ -14,6 +14,7 @@
     "verify:eval": "bash scripts/verify-eval.sh",
     "deploy:adapter": "tsx scripts/run-deploy.ts",
     "verify:deploy-adapter": "bash scripts/verify-deploy-adapter.sh",
+    "verify:self-hosted-workflow": "bash scripts/verify-self-hosted-workflow.sh",
     "dev": "tsx server.ts",
     "kb:self-test": "node scripts/kb-mcp-server.mjs --self-test",
     "kb:serve": "node scripts/kb-mcp-server.mjs",

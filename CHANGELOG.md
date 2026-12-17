@@ -4,6 +4,13 @@ All notable architectural and code modifications are documented here.
 
 ## [Unreleased]
 
+## [4.21.0] - 2026-12-17 — Self-hosted runner wiring + runbook (Phase 3)
+
+### Added
+- **Self-hosted verify workflow (`.github/workflows/self-hosted-verify.yml`).** Operator-triggered only (`workflow_dispatch`; no push/pull-request triggers, no `secrets.*` context): the Linux `sf-verify` job runs every credential-free gate (install, lint, knip, `verify:eval`, `verify:deploy-adapter`, `verify:docs`, `verify:secrets`, release pre-release check, bwrap preflight, build) and the Windows `sf-ui` job is build-only. A job runs only on the matching labelled runner; otherwise it stays queued.
+- **Operator runbook (`docs/SELF_HOSTED_RUNNER_RUNBOOK.md`).** WSL2 cap, Docker, LocalStack, Tailscale + LAN fallback, `DOCKER_HOST` over the tailnet only, firewall notes, and runner registration. Runner setup and any cloud credential remain operator actions; none are claimed from here.
+- **Trust-boundary tests and gate (`test/self-hosted-workflow.test.ts`, `npm run verify:self-hosted-workflow`).** Labels, no-secret/no-fork-trigger, credential-free gate list, and runbook topology are asserted in `npm test` and by actionlint plus a YAML parse in the gate script.
+
 ## [4.20.0] - 2026-12-17 — Deploy adapter contract (Phase 2)
 
 ### Added

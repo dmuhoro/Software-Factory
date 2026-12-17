@@ -103,6 +103,15 @@ whose runner can `sudo`, whose credential file is not mode-600 root, whose harde
 missing, or whose `bubblewrap` cannot create a container. `npm run verify:host -- --bind-only`
 checks just the bind policy, which is what CI can check without a provisioned host.
 
+Heavy gates can move to the operator's own machines: `.github/workflows/self-hosted-verify.yml`
+runs only on `workflow_dispatch`, only on the labelled `sf-verify` (Linux) and `sf-ui`
+(Windows) runners, with no repository secrets and no fork-code triggers. The Linux job runs
+the credential-free gates (`verify:eval`, `verify:deploy-adapter`, `verify:docs`,
+`verify:secrets`, and the rest); the Windows job only proves the UI builds. Runner
+registration, the WSL2/Docker/LocalStack setup, and the Tailscale/LAN topology are operator
+actions, described in
+[docs/SELF_HOSTED_RUNNER_RUNBOOK.md](docs/SELF_HOSTED_RUNNER_RUNBOOK.md).
+
 ## Known limits
 
 These are real. Each names the record that establishes it and either the command that shows it

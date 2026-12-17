@@ -1,0 +1,98 @@
+name: self-hosted verify
+
+# Operator-triggered gates on infrastructure the operator owns. This workflow deliberately uses
+# no repository-secret context and no fork-target trigger: a self-hosted runner must never be
+# handed untrusted fork code or a repository credential it does not need. Every gate below is
+# credential-free and read-only with respect to the target tree.
+#
+# Labels are set by the operator when the runner is configured (see
+# docs/SELF_HOSTED_RUNNER_RUNBOOK.md). A job lands here only if a runner with the matching label
+# is online; otherwise it stays queued, which is the honest failure mode.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  linux-control-plane:
+    name: Linux control plane (credential-free gates)
+    runs-on: [self-hosted, linux, x64, sf-verify]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      # bwrap absence is a refusal, never a downgrade: prove the runner can sandbox before any
+      # gate that might be mistaken for a sandboxed result.
+      - name: Sandbox preflight (fail closed)
+        run: |
+          set -euo pipefail
+          command -v bwrap
+          bwrap --version
+          bwrap --unshare-user-try --unshare-pid --unshare-ipc --unshare-uts \
+            --unshare-cgroup --unshare-net --die-with-parent --new-session \
+            --ro-bind / / --dev /dev --proc /proc \
+            /bin/sh -c 'echo self-hosted runner can unshare and run a process'
+
+      - name: Types and dead code
+        run: |
+          npm run lint
+          npm run knip
+
+      # The workflow is itself a governed artifact: actionlint, label and trust-boundary checks
+      # run on the same labelled runner the workflow targets.
+      - name: Workflow definition is honest
+        run: npm run verify:self-hosted-workflow
+
+      - name: Deterministic eval regression gate
+        run: npm run verify:eval
+
+      - name: Deploy adapter contract gate
+        run: npm run verify:deploy-adapter
+
+      - name: Documentation and evidence agreement
+        run: npm run verify:docs
+
+      - name: No secrets in the tree or argv
+        run: npm run verify:secrets
+
+      - name: Release records agree (pre-release)
+        run: bash scripts/verify-release.sh --pre-release
+
+  windows-ui-worker:
+    name: Windows 16 GB UI worker (build only)
+    runs-on: [self-hosted, windows, x64, sf-ui]
+    timeout-minutes: 30
+    steps:
+      # Build-only by design. Sandbox and loop gates need bubblewrap/Linux and run in the job
+      # above; this worker proves the browser surface still builds on the operator's Windows box.
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Types and UI build
+        run: |
+          npm run lint
+          npm run build
