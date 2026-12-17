@@ -13,6 +13,11 @@ operation, or end-to-end execution for any non-technical job.
   names real verification commands.
 - Producing a verified commit, a run report, durable evidence, and (when a model provider
   is configured) token/latency/cost traces for model calls.
+- Running the **deterministic AI eval gate** (`npm run verify:eval`) as a regression/budget
+  check before shipping a loop change. Offline by default; it reports unknown cost honestly.
+- Exercising the **deploy adapter contract** (`npm run verify:deploy-adapter`) against
+  Railway (primary target) and the LocalStack lab seam in dry-run. A live push stays an
+  operator-owned boundary: `SF_ADAPTER_LIVE=1` plus the target credential name are required.
 
 ## Not ready for (explicit limits)
 
@@ -91,6 +96,18 @@ Expected evidence (all local, durable):
 ```bash
 npm run verify
 # or the targeted verify:* script named by the capability you touched
+npm run verify:eval              # deterministic eval regression/budget gate
+npm run verify:deploy-adapter    # 4-hook deploy contract, dry-run default, live refusal
+```
+
+### 7. Exercise a deploy adapter (dry-run by default)
+
+```bash
+npm run deploy:adapter -- --adapter railway --unit demo --deploy --json
+npm run deploy:adapter -- --adapter aws-local --unit demo --deploy --json
+# receipts land in .data/deploy-audits/<unit>/
+# live requires BOTH SF_ADAPTER_LIVE=1 and --env-name <TARGET_CREDENTIAL> from the operator env;
+# values are never accepted in argv or written to a receipt.
 ```
 
 ## Evidence rule

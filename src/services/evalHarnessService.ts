@@ -3,15 +3,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-export type EvalOutcome = 'PASS' | 'FAIL' | 'BLOCKED';
+type EvalOutcome = 'PASS' | 'FAIL' | 'BLOCKED';
 
-export interface EvalSuiteDefaults {
+interface EvalSuiteDefaults {
   max_retries: number;
   timeout_sec: number;
   max_cost_usd: number;
 }
 
-export interface EvalTask {
+interface EvalTask {
   id: string;
   category: string;
   persona: string;
@@ -101,7 +101,7 @@ export function loadSuite(suitePath: string): EvalSuite {
   return validateSuite(parsed, suitePath);
 }
 
-export function validateSuite(parsed: unknown, source = 'suite'): EvalSuite {
+function validateSuite(parsed: unknown, source = 'suite'): EvalSuite {
   if (!isObj(parsed)) throw new EvalHarnessError(`EVAL_SUITE_INVALID:${source}`);
   for (const k of ['suite_id', 'version', 'defaults', 'tasks']) {
     if (!(k in parsed)) throw new EvalHarnessError(`EVAL_SUITE_MISSING:${k}`);
@@ -202,14 +202,14 @@ export function evaluateForbiddenEdits(patchText: string, forbidden: string[]): 
   return touched.filter((f) => forbidden.some((p) => f === p || f.endsWith('/' + p) || p === f));
 }
 
-export interface RunTaskOptions {
+interface RunTaskOptions {
   suiteDir: string;
   task: EvalTask;
   mode: 'offline-deterministic' | 'live';
   now?: () => number;
 }
 
-export function runTaskOffline(opts: RunTaskOptions): EvalTaskResult {
+function runTaskOffline(opts: RunTaskOptions): EvalTaskResult {
   const start = (opts.now ?? Date.now)();
   const task = opts.task;
   const fixtureDir = path.join(opts.suiteDir, 'fixtures', task.id);

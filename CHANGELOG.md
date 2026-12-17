@@ -4,6 +4,21 @@ All notable architectural and code modifications are documented here.
 
 ## [Unreleased]
 
+## [4.20.0] - 2026-12-17 — Deploy adapter contract (Phase 2)
+
+### Added
+- **Four-hook deploy adapter contract (`src/services/deployAdapterService.ts`).** `provision`, `push-artifact`, `healthcheck`, `rollback` are invoked through one boundary that writes an audit receipt per hook (status, exit code, script hash, output hash). A failed healthcheck invokes rollback and reports `ROLLED_BACK`; a refusal at any hook aborts with a named code.
+- **Fail-closed live gate.** Dry-run is the default and contacts nothing. A live run is refused before any hook executes unless the operator sets `SF_ADAPTER_LIVE=1` **and** supplies the target's credential by name (`RAILWAY_TOKEN`, or `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`, or `ADAPTER_API_TOKEN` for a custom target). Values are read from the operator environment, never from argv, stdout, or a receipt.
+- **`npm run deploy:adapter` CLI (`scripts/run-deploy.ts`).** Single-hook or full `--deploy` mode, `--env-name` forwarding by name only, JSON output, receipts under `.data/deploy-audits/<unit>/`.
+- **Adapters and templates.** `adapters/railway/` (primary real target), `adapters/aws-local/` (LocalStack lab seam with dry-run fallback), `adapters/_template/`, and `infra/local/` Terraform templates (sensitive credential variables, no defaults, no committed tfvars).
+- **Gate and evidence (`npm run verify:deploy-adapter`, `scripts/verify-deploy-adapter.sh`).** Proves hook completeness, dry-run deploys for both targets, live refusal before execution, real CLI/secret non-leakage, and 9 contract tests. Negative control: removing the live gate made tests 4 and 5 fail (2 fail / 7 pass) before the fix.
+- **Capability manifest:** `deploy-adapter-contract` declared live with proof `npm run verify:deploy-adapter`; README regenerated; readiness checklist updated with the deploy path and its operator-boundary limit.
+
+### Fixed
+- **`npm run knip` is green again.** v4.19.0 shipped eval-harness exports that no caller used (`validateSuite`, `runTaskOffline`, and four types); the dead-code gate was red before this phase. Those symbols and the new adapter's internal-only symbols are now module-private. No behaviour changed — the gate was neither skipped nor weakened.
+- **New refusals publish by name.** The 12 eval and 7 deploy-adapter boundary codes were added to `src/utils/apiError.ts` with fixed messages and honest statuses; previously every one degraded to `INTERNAL_ERROR` plus an incident id while `test/l3-error-contract.test.ts` stayed red. Detail (paths, ids, hook names) stays in the operator log and audit receipt, never in a response.
+- **The public evidence page matches the manifest again.** `npm run render:evidence` was not run after Phase 1 added `ai-eval-harness`; `site/index.html` still rendered the old capability set and `test/evidence-page.test.ts` failed on both the exact-match and named-command checks. The generated section is regenerated and committed with the phase that changed the manifest.
+
 ## [4.19.0] - 2026-12-17 — AI eval benchmark harness & regression gate (Phase 1)
 
 ### Added

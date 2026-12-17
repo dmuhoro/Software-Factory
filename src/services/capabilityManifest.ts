@@ -216,6 +216,13 @@ export const CAPABILITIES: readonly CapabilityEntry[] = [
     proves: 'npm run verify:eval',
   },
   {
+    id: 'deploy-adapter-contract',
+    title: 'Deploy adapter contract (Railway primary + LocalStack lab seam)',
+    status: 'live',
+    summary: 'A target implements four hooks — provision, push-artifact, healthcheck, rollback — invoked through one fail-closed boundary. Dry-run is the default and contacts nothing; a live run is refused unless the operator sets SF_ADAPTER_LIVE=1 and supplies the target credential by name (never in argv, stdout or a receipt). A failed healthcheck calls rollback and writes an audit receipt per hook. A template and LocalStack Terraform templates show how to add a target; no hosted secret injection or production AWS claim.',
+    proves: 'npm run verify:deploy-adapter',
+  },
+  {
     id: 'ast-structural-verification',
     title: 'AST structural verification gate (Layer 2)',
     status: 'live',

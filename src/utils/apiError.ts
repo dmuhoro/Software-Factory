@@ -424,6 +424,30 @@ const DOMAIN_ERRORS: Readonly<Record<string, DomainRule>> = Object.freeze({
   BENCH_ARMS_INCOMPLETE: { status: 422, message: 'The benchmark is a paired comparison; both the on and off arms are required.' },
   BENCH_STUB_NOT_EVIDENCE: { status: 422, message: 'A stub dry pass proves the harness, not a model, so it cannot evidence a skills-adoption claim.' },
   BENCH_NO_PAIRED_ARMS: { status: 422, message: 'A skills-adoption claim needs both arms; this report is missing one.' },
+  // Phase 1/2 (Sprints 39/40): the eval and deploy-adapter CLIs. Like the benchmark codes above,
+  // these are tool refusals rather than HTTP responses, but the L3 contract is total: an
+  // unregistered code degrades to INTERNAL_ERROR, which would hide the exact boundary that
+  // refused. The suffixes carry file paths, ids and hook names, so the published messages stay
+  // fixed here; the detail remains in the operator's log and audit receipt.
+  EVAL_SUITE_INVALID_JSON: { status: 400, message: 'The eval suite is not valid JSON.' },
+  EVAL_SUITE_INVALID: { status: 400, message: 'The eval suite is malformed.' },
+  EVAL_SUITE_MISSING: { status: 400, message: 'The eval suite is missing a required field.' },
+  EVAL_SUITE_INVALID_DEFAULT: { status: 400, message: 'An eval suite default has an invalid value.' },
+  EVAL_SUITE_EMPTY: { status: 400, message: 'The eval suite declares no tasks.' },
+  EVAL_TASK_INVALID: { status: 400, message: 'An eval task entry is malformed.' },
+  EVAL_TASK_MISSING: { status: 400, message: 'An eval task is missing a required field.' },
+  EVAL_TASK_INVALID_ID: { status: 400, message: 'An eval task has an invalid id.' },
+  EVAL_TASK_DUPLICATE: { status: 400, message: 'The eval suite declares the same task id twice.' },
+  EVAL_TASK_INVALID_OUTCOME: { status: 400, message: 'An eval task declares an unknown expected outcome.' },
+  EVAL_LIVE_MODE_NOT_WIRED: { status: 409, message: 'Live eval mode is not wired; use the offline deterministic suite.' },
+  ADAPTER_NAME_REFUSED: { status: 400, message: 'The deploy adapter name is not permitted.' },
+  ADAPTER_PATH_REFUSED: { status: 403, message: 'The deploy adapter path resolves outside adapters/.' },
+  ADAPTER_HOOK_REFUSED: { status: 400, message: 'The deploy hook name is not recognised.' },
+  ADAPTER_HOOK_MISSING: { status: 404, message: 'That deploy adapter does not implement this hook.' },
+  ADAPTER_ENV_NAME_REFUSED: { status: 400, message: 'A forwarded environment variable name is not permitted.' },
+  ADAPTER_LIVE_REFUSED: { status: 403, message: 'A live deploy requires the operator gate SF_ADAPTER_LIVE=1.' },
+  ADAPTER_CREDENTIAL_REFUSED: { status: 403, message: 'A live deploy requires the target credential by name.' },
+  ADAPTER_HOOK_FAILED: { status: 500, message: 'A deploy adapter hook failed; the audit receipt names the hook and exit code.' },
   // Layer 5 Diagnostic: bug detective. Advisory only — never writes. These codes describe
   // diagnostic boundaries, never the product of a diagnosis.
   BUG_DIAGNOSIS_NOT_FOUND: { status: 404, message: 'No diagnosis exists for this unit or run.' },

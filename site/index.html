@@ -228,6 +228,20 @@
     "proves": "npm run verify:tool-agnostic-boundary"
   },
   {
+    "id": "ai-eval-harness",
+    "title": "AI eval benchmark harness & regression gate",
+    "status": "live",
+    "summary": "Runs a fixed, deterministic benchmark suite of seeded tasks and scores pass rate, retries, wall-clock, and token/latency/cost per task. Offline by default (no live model, no network, no secrets); live-model runs are operator-opt-in. Fails closed on regression or budget/forbidden-edit breach and emits a machine-readable scorecard. Unknown cost is reported as unknown, never as zero.",
+    "proves": "npm run verify:eval"
+  },
+  {
+    "id": "deploy-adapter-contract",
+    "title": "Deploy adapter contract (Railway primary + LocalStack lab seam)",
+    "status": "live",
+    "summary": "A target implements four hooks — provision, push-artifact, healthcheck, rollback — invoked through one fail-closed boundary. Dry-run is the default and contacts nothing; a live run is refused unless the operator sets SF_ADAPTER_LIVE=1 and supplies the target credential by name (never in argv, stdout or a receipt). A failed healthcheck calls rollback and writes an audit receipt per hook. A template and LocalStack Terraform templates show how to add a target; no hosted secret injection or production AWS claim.",
+    "proves": "npm run verify:deploy-adapter"
+  },
+  {
     "id": "ast-structural-verification",
     "title": "AST structural verification gate (Layer 2)",
     "status": "live",
@@ -344,6 +358,8 @@
     <tr><td>AI bug detective (advisory, bounded, fail-closed)</td><td><span class="ok">live</span></td><td><code>npm test -- test/bug-detective.test.ts</code></td></tr>
     <tr><td>Dual-language reporting (technical + founder/CEO)</td><td><span class="ok">live</span></td><td><code>npm test -- test/dual-language-report.test.ts</code></td></tr>
     <tr><td>Tool-agnostic IDE/CLI boundary</td><td><span class="ok">live</span></td><td><code>npm run verify:tool-agnostic-boundary</code></td></tr>
+    <tr><td>AI eval benchmark harness & regression gate</td><td><span class="ok">live</span></td><td><code>npm run verify:eval</code></td></tr>
+    <tr><td>Deploy adapter contract (Railway primary + LocalStack lab seam)</td><td><span class="ok">live</span></td><td><code>npm run verify:deploy-adapter</code></td></tr>
     <tr><td>AST structural verification gate (Layer 2)</td><td><span class="ok">live</span></td><td><code>npm test -- test/ast-structural-gate.test.ts</code></td></tr>
     <tr><td>Cross-run memory (Layer 3)</td><td><span class="ok">live</span></td><td><code>npm test -- test/cross-run-memory.test.ts</code></td></tr>
     <tr><td>Machine-readable security audit (Layer 5)</td><td><span class="ok">live</span></td><td><code>npm test -- test/security-audit.test.ts</code></td></tr>
