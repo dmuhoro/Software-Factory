@@ -242,6 +242,13 @@
     "proves": "npm run verify:deploy-adapter"
   },
   {
+    "id": "guided-intake",
+    "title": "Guided intake (brief to task document)",
+    "status": "live",
+    "summary": "Compiles a constrained plain brief — goal, inputs, acceptance checks, expected output — into the loop's task-document contract with the operator-chosen provider and model recorded verbatim. No model call, no network, no secrets; the same brief always yields the byte-identical document. A brief the loop's own parser would refuse is refused here with a named code before any work starts. One brief compiles to exactly one milestone; bigger work is multiple briefs.",
+    "proves": "npm run verify:guided-intake"
+  },
+  {
     "id": "ast-structural-verification",
     "title": "AST structural verification gate (Layer 2)",
     "status": "live",
@@ -360,6 +367,7 @@
     <tr><td>Tool-agnostic IDE/CLI boundary</td><td><span class="ok">live</span></td><td><code>npm run verify:tool-agnostic-boundary</code></td></tr>
     <tr><td>AI eval benchmark harness & regression gate</td><td><span class="ok">live</span></td><td><code>npm run verify:eval</code></td></tr>
     <tr><td>Deploy adapter contract (Railway primary + LocalStack lab seam)</td><td><span class="ok">live</span></td><td><code>npm run verify:deploy-adapter</code></td></tr>
+    <tr><td>Guided intake (brief to task document)</td><td><span class="ok">live</span></td><td><code>npm run verify:guided-intake</code></td></tr>
     <tr><td>AST structural verification gate (Layer 2)</td><td><span class="ok">live</span></td><td><code>npm test -- test/ast-structural-gate.test.ts</code></td></tr>
     <tr><td>Cross-run memory (Layer 3)</td><td><span class="ok">live</span></td><td><code>npm test -- test/cross-run-memory.test.ts</code></td></tr>
     <tr><td>Machine-readable security audit (Layer 5)</td><td><span class="ok">live</span></td><td><code>npm test -- test/security-audit.test.ts</code></td></tr>

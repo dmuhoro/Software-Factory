@@ -350,6 +350,16 @@ const DOMAIN_ERRORS: Readonly<Record<string, DomainRule>> = Object.freeze({
   LOOP_GRILL_NOT_ASKING: { status: 409, message: 'The grill session is not awaiting an answer.' },
   LOOP_GRILL_ALREADY_DRAFTED: { status: 409, message: 'The grill session has already drafted its task document.' },
   LOOP_GRILL_DRAFT_INVALID: { status: 422, message: 'The grill-drafted task document was not accepted by the loop parser.' },
+  // Sprint 42 (Phase 4): guided intake. A brief is caller-shaped data, so a missing or
+  // misshapen field is a 400 naming the field; only a brief that passes every field check
+  // yet still fails the loop's own parser is a 422 — the same split the goal/grill drafts use.
+  LOOP_INTAKE_BRIEF_REQUIRED: { status: 400, message: 'A guided-intake brief describing the intended outcome is required.' },
+  LOOP_INTAKE_GOAL_REQUIRED: { status: 400, message: 'A goal describing the intended outcome is required.' },
+  LOOP_INTAKE_CHECKS_REQUIRED: { status: 400, message: 'At least one acceptance check is required; an outcome no command can prove cannot be gated.' },
+  LOOP_INTAKE_CHECK_MALFORMED: { status: 400, message: 'An intake field must be a non-empty single line and must not reshape the document.' },
+  LOOP_INTAKE_MODEL_REQUIRED: { status: 400, message: 'A registered providerId and model are required; the compiler records them verbatim and never chooses.' },
+  LOOP_INTAKE_TYPE_UNKNOWN: { status: 400, message: 'An intake milestone type must be one of feat, fix, docs, refactor, test, chore.' },
+  LOOP_INTAKE_DRAFT_INVALID: { status: 422, message: 'The compiled task document was not accepted by the loop parser.' },
   // Sprint 27: per-tenant queue isolation. A tenant at its concurrent-run limit is a state
   // precondition, not a broken request: it may retry once a run settles. The status is 409
   // for the same reason LOOP_RUN_ALREADY_ACTIVE is -- the request is valid and the resource

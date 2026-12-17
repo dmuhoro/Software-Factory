@@ -65,6 +65,9 @@ jobs:
       - name: Deploy adapter contract gate
         run: npm run verify:deploy-adapter
 
+      - name: Guided intake compiler gate
+        run: npm run verify:guided-intake
+
       - name: Documentation and evidence agreement
         run: npm run verify:docs
 

@@ -4,6 +4,14 @@ All notable architectural and code modifications are documented here.
 
 ## [Unreleased]
 
+## [4.22.0] - 2026-12-17 — Guided intake, constrained (Phase 4)
+
+### Added
+- **Guided intake compiler (`src/services/guidedIntakeService.ts`, `POST /api/loop/intake`, `npm run intake:compile`).** A plain brief (goal, inputs, acceptance checks, expected output — the shape the eval suite's intake blocks already use) compiles into the loop's task-document contract with no model call, no network, and no secrets; the same brief always yields the byte-identical document. The operator-chosen provider/model are recorded verbatim and never defaulted. A brief the loop's own parser would refuse is refused with a named `LOOP_INTAKE_*` code before any work starts.
+- **Fail-closed gate (`npm run verify:guided-intake`, `test/guided-intake.test.ts`).** Example brief compiles, re-compile is byte-identical, the output passes the real parser, malformed briefs are refused by name, and the eval suite's non-technical intake shape still compiles.
+- **Constrained by design, limits surfaced.** One brief compiles to exactly one milestone; acceptance checks must be single-line commands; the loop's verify/review/commit gates are untouched. This is not unrestricted autonomy.
+- **Surfaces updated.** Capability manifest (`guided-intake` live, proves `npm run verify:guided-intake`); README intake section, REST entry, and regenerated table; evidence page regenerated; readiness checklist golden path and gate list; self-hosted runner workflow, its test, and its gate script now include `verify:guided-intake` on the Linux job (Windows stays build-only).
+
 ## [4.21.0] - 2026-12-17 — Self-hosted runner wiring + runbook (Phase 3)
 
 ### Added

@@ -223,6 +223,13 @@ export const CAPABILITIES: readonly CapabilityEntry[] = [
     proves: 'npm run verify:deploy-adapter',
   },
   {
+    id: 'guided-intake',
+    title: 'Guided intake (brief to task document)',
+    status: 'live',
+    summary: 'Compiles a constrained plain brief — goal, inputs, acceptance checks, expected output — into the loop\'s task-document contract with the operator-chosen provider and model recorded verbatim. No model call, no network, no secrets; the same brief always yields the byte-identical document. A brief the loop\'s own parser would refuse is refused here with a named code before any work starts. One brief compiles to exactly one milestone; bigger work is multiple briefs.',
+    proves: 'npm run verify:guided-intake',
+  },
+  {
     id: 'ast-structural-verification',
     title: 'AST structural verification gate (Layer 2)',
     status: 'live',

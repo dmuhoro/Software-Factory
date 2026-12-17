@@ -66,7 +66,7 @@ else
 fi
 
 echo "═══ RUNNER-3  required gates are present ═══"
-GATES=("npm ci" "npm run lint" "npm run knip" "npm run verify:eval" "npm run verify:deploy-adapter" "npm run verify:docs" "npm run verify:secrets" "verify-release.sh --pre-release" "bwrap --version" "npm run build")
+GATES=("npm ci" "npm run lint" "npm run knip" "npm run verify:eval" "npm run verify:deploy-adapter" "npm run verify:guided-intake" "npm run verify:docs" "npm run verify:secrets" "verify-release.sh --pre-release" "bwrap --version" "npm run build")
 MISSING=""
 for gate in "${GATES[@]}"; do
   grep -Fq "$gate" "$WF" || MISSING="$MISSING $gate"

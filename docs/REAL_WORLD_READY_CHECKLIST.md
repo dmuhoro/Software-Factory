@@ -77,6 +77,16 @@ Prepare a clean git repo and a task document that names real verification comman
 npm run factory:run -- --repo /abs/path/to/clean-target-repo --task /abs/path/to/task.md
 ```
 
+A non-technical operator starts one step earlier: write a plain brief (goal, inputs,
+acceptance checks, expected output) and compile it to a task document first — offline,
+deterministic, held to the loop's own parser:
+
+```bash
+npm run intake:compile -- --brief templates/guided-intake/brief.example.json --provider <provider-id> --model <model-name> --out /tmp/intake-task.md
+```
+
+One brief compiles to exactly one milestone; the compiler removes no gate.
+
 Expected evidence (all local, durable):
 - exit code `0` when every unit is committed and verified (`1` refused, `2` stuck/blocked, `3` hard stop)
 - a run report under `.data/loop-runs/` (or `--report-dir`)
@@ -98,6 +108,7 @@ npm run verify
 # or the targeted verify:* script named by the capability you touched
 npm run verify:eval              # deterministic eval regression/budget gate
 npm run verify:deploy-adapter    # 4-hook deploy contract, dry-run default, live refusal
+npm run verify:guided-intake     # brief-to-task-document compiler, parser-held, deterministic
 ```
 
 ### 7. Exercise a deploy adapter (dry-run by default)

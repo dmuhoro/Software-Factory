@@ -1,0 +1,12 @@
+{
+  "title": "Clinic weekly summary",
+  "goal": "Convert weekly patient visit CSV exports into a clean department summary JSON file.",
+  "inputs": ["brief.md", "sample_visits.csv"],
+  "acceptance_checks": ["node --test test/summarize.test.js"],
+  "expected_output": "Deterministic JSON summary matching schema plus quarantined invalid rows.",
+  "constraints": [
+    "Reject rows with missing dates or negative fees.",
+    "Keep only valid rows in totals."
+  ],
+  "type": "feat"
+}

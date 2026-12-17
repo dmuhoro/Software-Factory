@@ -15,6 +15,7 @@ import { validateTenantRequest } from '../middleware/tenantAuth';
 import { rbacRequire } from '../middleware/rbac';
 import { LoopControlService } from '../../services/loopControlService';
 import { GoalIntakeService } from '../../services/goalIntakeService';
+import { compileBriefToTaskDocument } from '../../services/guidedIntakeService';
 import { IssueIntakeService } from '../../services/issueIntakeService';
 import { GrillSessionService } from '../../services/grillSessionService';
 import { LearningDigestService } from '../../services/learningDigestService';
@@ -55,6 +56,32 @@ router.post('/goals', async (req: Request, res: Response) => {
     return res.status(201).json({ status: 'success', ...draft });
   } catch (error) {
     return respondWithError(res, error, 'LOOP_GOAL_DRAFT_FAILED');
+  }
+});
+
+/**
+ * Compile a plain brief (goal, inputs, acceptance checks, expected output) into the
+ * loop's task-document contract. Deterministic and model-free: the same brief always
+ * yields the byte-identical document, and a brief the loop's parser would refuse is
+ * refused here with a named code before any work starts.
+ */
+router.post('/intake', (req: Request, res: Response) => {
+  if (!validateTenantRequest(req, res)) return;
+  try {
+    const draft = compileBriefToTaskDocument({
+      title: typeof req.body?.title === 'string' ? req.body.title : undefined,
+      goal: req.body?.goal,
+      inputs: Array.isArray(req.body?.inputs) ? req.body.inputs : undefined,
+      acceptance_checks: req.body?.acceptance_checks,
+      expected_output: typeof req.body?.expected_output === 'string' ? req.body.expected_output : undefined,
+      constraints: Array.isArray(req.body?.constraints) ? req.body.constraints : undefined,
+      type: typeof req.body?.type === 'string' ? req.body.type : undefined,
+      providerId: req.body?.providerId,
+      model: req.body?.model,
+    });
+    return res.status(201).json({ status: 'success', ...draft });
+  } catch (error) {
+    return respondWithError(res, error, 'LOOP_INTAKE_DRAFT_FAILED');
   }
 });
 
