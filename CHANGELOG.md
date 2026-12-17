@@ -2,27 +2,12 @@
 
 All notable architectural and code modifications are documented here.
 
-## [Unreleased] — Stitch production UI foundation
+## [Unreleased]
 
-### Fixed
-- **Stale governance claim.** The governance tab hardcoded ADR-003 as Accepted;
-  ADR-016 superseded it. The tab now renders `GET /api/factory/capabilities`
-  from the running server instead.
-
-### Changed
-- **Typed live API boundary.** Added `src/services/factoryApi.ts` for health and telemetry requests. The cockpit no longer owns raw request parsing, and provider/code panels are explicitly labelled as reference material rather than live runtime evidence.
+## [4.18.0] - 2026-12-17 — Real-world readiness checklist (Phase 0)
 
 ### Added
-- **Obsidian Orbit UI foundation (Sprint 37, first cockpit layer).** Added repository-local design tokens, accessible focus behavior, reduced-motion support, and responsive baseline styling without CDN dependencies. Added `docs/STITCH_PRODUCTION_UI_PROMPT.md`, which constrains future Stitch output to React/TypeScript components, real API contracts, truthful runtime states, and testable integration boundaries.
-- **Live capabilities panel.** `src/components/CapabilitiesPanel.tsx` renders the server manifest via a typed `getCapabilities` boundary in `src/services/factoryApi.ts`: credential-in-memory form, idle/loading/refused/failed/empty states, live entries with proof commands and blocked entries with owners. 401/403 surfaces as a refused credential without echoing it.
-
-### Fixed
-- **Truthful runtime status in the telemetry cockpit.** Health endpoint failures now surface as an explicit degraded banner instead of being silently swallowed. Telemetry metadata uses the server-reported application version rather than a stale hardcoded client version. Audit exports identify the runtime and reported version without inventing a model name. The header now labels tenant isolation as an API-gated boundary rather than asserting a fabricated success state.
-
-### Verification
-- `npm run lint` — pass
-- `npm run build` — pass (existing esbuild `import.meta`/CommonJS warning remains)
-- `git diff --check` — pass
+- **Real-world ready checklist and golden path.** `docs/REAL_WORLD_READY_CHECKLIST.md` defines what "real-world ready" means (controlled, technical operator, registered low-risk project, single replica) and what it does NOT mean (no unrestricted autonomy, no second writer/NC-2, no IdP, no dashboards/on-call, no hosted secret injection). It gives a stranger-runnable golden path: install/verify, configure env by name only, build/run the control plane, run the unattended loop on a clean target repo, confirm report/evidence/trace, and run the relevant verify gate. README links to it. No runtime behavior changed.
 
 ## [4.17.1] - 2026-11-18 — Autonomous loop runtime handoff
 
