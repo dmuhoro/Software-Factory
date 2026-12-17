@@ -40,6 +40,7 @@ import { TenantSettingsToggle } from './components/TenantSettingsToggle';
 import { LoopControlPanel } from './components/LoopControlPanel';
 import { GrillIntakePanel } from './components/GrillIntakePanel';
 import { ComparePayloadsModal } from './components/ComparePayloadsModal';
+import { CapabilitiesPanel } from './components/CapabilitiesPanel';
 import { downloadTenantAuditReport } from './utils/reportGenerator';
 import { getFactoryHealth, ingestTelemetry } from './services/factoryApi';
 
@@ -1292,30 +1293,14 @@ export const REAL_ESTATE_RESPONSE_SCHEMA = {
                 </div>
               </div>
 
-              {/* Sprints & ADRs */}
+              {/* Declared capabilities, read from the server (the hardcoded ADR list claimed ADR-003 as Accepted; ADR-016 superseded it) */}
+              <CapabilitiesPanel />
+              {/* Sprints */}
               <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-5 space-y-3">
                 <div className="flex items-center gap-2 text-white font-semibold text-sm">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span>Architecture Decision Records (ADRs) & Sprints</span>
+                  <span>Sprints</span>
                 </div>
-                <div className="space-y-2 text-xs">
-                  {[
-                    { id: 'ADR-001', title: 'Multi-Tenant Appwrite Database Partitioning', status: 'Accepted' },
-                    { id: 'ADR-002', title: 'Gemini Structured Output Protocol & Type Enums', status: 'Accepted' },
-                    { id: 'ADR-003', title: 'Rust & Tokio Concurrency Pipeline Engine', status: 'Accepted' },
-                  ].map((adr) => (
-                    <div key={adr.id} className="bg-slate-950 p-3 rounded-lg border border-slate-800 flex items-center justify-between">
-                      <div>
-                        <span className="font-mono text-indigo-400 font-semibold">{adr.id}: </span>
-                        <span className="text-slate-200">{adr.title}</span>
-                      </div>
-                      <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-emerald-950 text-emerald-300 border border-emerald-800">
-                        {adr.status}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
                 <div className="pt-2 border-t border-slate-800">
                   <span className="text-xs font-semibold text-slate-300 block mb-2">Sprint Roadmap Progress:</span>
                   <div className="grid grid-cols-2 gap-2 text-xs font-mono">

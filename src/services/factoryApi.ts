@@ -40,6 +40,42 @@ export async function getFactoryHealth(signal?: AbortSignal): Promise<FactoryHea
   return body as FactoryHealthResponse;
 }
 
+export interface CapabilityEntry {
+  id: string;
+  title: string;
+  status: 'live' | 'planned' | 'blocked';
+  summary: string;
+  proves?: string;
+  owner?: string;
+}
+
+export interface CapabilityManifestResponse {
+  status: string;
+  count: number;
+  live: number;
+  capabilities: CapabilityEntry[];
+}
+
+export async function getCapabilities(
+  tenantId: string,
+  apiKey: string,
+  signal?: AbortSignal,
+): Promise<CapabilityManifestResponse> {
+  const response = await fetch('/api/factory/capabilities', {
+    headers: { 'x-tenant-id': tenantId, 'x-api-key': apiKey },
+    signal,
+  });
+  const body = await readJson(response);
+  if (!response.ok) {
+    throw new Error(
+      response.status === 401 || response.status === 403
+        ? 'The server refused this credential.'
+        : `Capabilities endpoint returned HTTP ${response.status}`,
+    );
+  }
+  return body as CapabilityManifestResponse;
+}
+
 export async function ingestTelemetry(request: TelemetryRequest, signal?: AbortSignal): Promise<{ response: Response; body: Record<string, any> }> {
   const response = await fetch('/api/telemetry/ingest', {
     method: 'POST',

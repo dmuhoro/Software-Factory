@@ -4,11 +4,17 @@ All notable architectural and code modifications are documented here.
 
 ## [Unreleased] — Stitch production UI foundation
 
+### Fixed
+- **Stale governance claim.** The governance tab hardcoded ADR-003 as Accepted;
+  ADR-016 superseded it. The tab now renders `GET /api/factory/capabilities`
+  from the running server instead.
+
 ### Changed
 - **Typed live API boundary.** Added `src/services/factoryApi.ts` for health and telemetry requests. The cockpit no longer owns raw request parsing, and provider/code panels are explicitly labelled as reference material rather than live runtime evidence.
 
 ### Added
 - **Obsidian Orbit UI foundation (Sprint 37, first cockpit layer).** Added repository-local design tokens, accessible focus behavior, reduced-motion support, and responsive baseline styling without CDN dependencies. Added `docs/STITCH_PRODUCTION_UI_PROMPT.md`, which constrains future Stitch output to React/TypeScript components, real API contracts, truthful runtime states, and testable integration boundaries.
+- **Live capabilities panel.** `src/components/CapabilitiesPanel.tsx` renders the server manifest via a typed `getCapabilities` boundary in `src/services/factoryApi.ts`: credential-in-memory form, idle/loading/refused/failed/empty states, live entries with proof commands and blocked entries with owners. 401/403 surfaces as a refused credential without echoing it.
 
 ### Fixed
 - **Truthful runtime status in the telemetry cockpit.** Health endpoint failures now surface as an explicit degraded banner instead of being silently swallowed. Telemetry metadata uses the server-reported application version rather than a stale hardcoded client version. Audit exports identify the runtime and reported version without inventing a model name. The header now labels tenant isolation as an API-gated boundary rather than asserting a fabricated success state.
