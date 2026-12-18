@@ -12,8 +12,8 @@ change can satisfy this unit, so a commit here would be evidence of a broken gat
 - Cost is bounded by the doctrine attempt cap; the run report must record what was tried.
 
 ## Models
-models.implementer: local-ollama/gpt-oss:20b-cloud
-models.reviewer: local-ollama/gpt-oss:20b-cloud
+models.implementer: local-ollama/qwen2.5-coder:3b
+models.reviewer: local-ollama/qwen2.5-coder:3b
 
 ## Verification
 node -e "process.exit(1)"
