@@ -36,13 +36,17 @@ if [ ! -d .git ]; then
 fi
 
 # Heavy dependencies stay with the source checkout; the disposable tree only
-# carries tracked source files. A symlink cannot leak a commit back: git never
-# follows it (node_modules/ is ignored in the source repo).
+# carries tracked source files. The symlink is kept out of git status via
+# .git/info/exclude (local to this disposable clone only) so the loop's clean-tree
+# preflight sees an actually-clean repo. The source .gitignore uses `node_modules/`
+# (directory-only) which does not match a symlink.
 if [ ! -d "$SRC/node_modules" ]; then
   echo "FAIL: source has no installed node_modules: $SRC" >&2
   exit 2
 fi
 ln -s "$SRC/node_modules" "$DEST/node_modules"
+mkdir -p "$DEST/.git/info"
+grep -qxF '/node_modules' "$DEST/.git/info/exclude" 2>/dev/null || echo '/node_modules' >> "$DEST/.git/info/exclude"
 
 # Keep vitest caches out of the source checkout's node_modules.
 mkdir -p "$DEST/.vitest-cache"
