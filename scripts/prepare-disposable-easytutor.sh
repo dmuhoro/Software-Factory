@@ -12,7 +12,18 @@
 set -uo pipefail
 
 SRC="${1:-$HOME/workspace/projects/easytutor}"
-DEST="${2:-/tmp/easytutor-disposable}"
+# Default destination must be on the same filesystem as SRC so node_modules can be
+# hardlinked (no extra disk). /tmp is often a small tmpfs; hardlinking across
+# filesystems fails, and a real copy can fill /tmp. Fall back to a same-fs location.
+_DEFAULT_DEST="/tmp/easytutor-disposable"
+if [ -z "${2:-}" ]; then
+  src_dev=$(stat -c %d "$SRC" 2>/dev/null || echo "")
+  tmp_dev=$(stat -c %d /tmp 2>/dev/null || echo "")
+  if [ -n "$src_dev" ] && [ -n "$tmp_dev" ] && [ "$src_dev" != "$tmp_dev" ]; then
+    _DEFAULT_DEST="${HOME}/.cache/sf-proving/easytutor-disposable"
+  fi
+fi
+DEST="${2:-$_DEFAULT_DEST}"
 
 if [ ! -d "$SRC/.git" ]; then
   echo "FAIL: source is not a git checkout: $SRC" >&2
@@ -47,6 +58,7 @@ if [ ! -d "$SRC/node_modules" ]; then
   exit 2
 fi
 if ! cp -al "$SRC/node_modules" "$DEST/node_modules" 2>/dev/null; then
+  echo "WARN: hardlink failed (cross-filesystem?); falling back to copy — this needs disk space" >&2
   cp -a "$SRC/node_modules" "$DEST/node_modules"
 fi
 mkdir -p "$DEST/.git/info"
