@@ -1,0 +1,23 @@
+{
+  "title": "Uganda secondary mathematics lesson pack",
+  "goal": "Add a validated Uganda secondary Mathematics lesson pack (UNEB board, DRAFT status) to the disposable EasyTutor curriculum, wired into the runtime bundle, so learners get structured topics without inventing any syllabus.",
+  "inputs": [
+    "lib/curriculum/packs/kenya-tvet-automotive.json",
+    "lib/curriculum/schema.ts",
+    "lib/curriculum/runtime.ts",
+    "tests/lib/curriculum/runtime.test.ts"
+  ],
+  "acceptance_checks": [
+    "node_modules/.bin/vitest run tests/lib/curriculum/runtime.test.ts",
+    "node_modules/.bin/vitest run tests/lib/curriculum/registry.test.ts",
+    "node_modules/.bin/tsc --noEmit"
+  ],
+  "expected_output": "New pack file lib/curriculum/packs/uganda-secondary-mathematics.json wired into runtime.ts BUNDLED_PACK_SOURCES; all curriculum tests and the project typecheck green.",
+  "constraints": [
+    "Mark the pack source_status DRAFT: it is unverified and needs Daniel's review before it is treated as authoritative.",
+    "Do not invent syllabi, exam boards, or grading schemes; keep topics to generic secondary mathematics.",
+    "Every topic subject_id must reference a declared subject or the registry rejects the pack.",
+    "Wire the pack with a static JSON import exactly like the existing entry; do not add fs or path imports to runtime.ts (a test forbids them)."
+  ],
+  "type": "feat"
+}
