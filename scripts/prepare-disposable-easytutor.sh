@@ -36,15 +36,19 @@ if [ ! -d .git ]; then
 fi
 
 # Heavy dependencies stay with the source checkout; the disposable tree only
-# carries tracked source files. The symlink is kept out of git status via
-# .git/info/exclude (local to this disposable clone only) so the loop's clean-tree
-# preflight sees an actually-clean repo. The source .gitignore uses `node_modules/`
-# (directory-only) which does not match a symlink.
+# carries tracked source files. We hardlink node_modules into the clone (cp -al,
+# falling back to cp -a across filesystems) so the toolchain is reachable inside
+# the bubblewrap sandbox: the sandbox masks /home and /tmp with tmpfs, which would
+# hide a symlink target outside the bind-mounted repo. Hardlinks cost no extra disk.
+# The copy is kept out of git status via .git/info/exclude (local to this disposable
+# clone only) so the loop's clean-tree preflight sees an actually-clean repo.
 if [ ! -d "$SRC/node_modules" ]; then
   echo "FAIL: source has no installed node_modules: $SRC" >&2
   exit 2
 fi
-ln -s "$SRC/node_modules" "$DEST/node_modules"
+if ! cp -al "$SRC/node_modules" "$DEST/node_modules" 2>/dev/null; then
+  cp -a "$SRC/node_modules" "$DEST/node_modules"
+fi
 mkdir -p "$DEST/.git/info"
 grep -qxF '/node_modules' "$DEST/.git/info/exclude" 2>/dev/null || echo '/node_modules' >> "$DEST/.git/info/exclude"
 
