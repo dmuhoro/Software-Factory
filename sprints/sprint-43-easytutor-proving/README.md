@@ -45,6 +45,8 @@ repository was modified or pushed.
 | `sf-evidence-20261218-231036` | `local-ollama/qwen2.5-coder:3b` | tech (et-tech-01) attempt 1-3 | `TECH_EXIT=2`, `status=completed`, `0 committed · 1 stuck · 0 blocked`, failure `MODEL_PROVIDER_REQUEST_TIMEOUT` (all 3 attempts). Script aborted before nontech/guard. | `sprints/sprint-43-easytutor-proving/evidence/20261218-231036-tech-timeout/` (`looprun_*.md`, `looprun_*.json`, `run-summary.log`, `gem-meta.txt`) |
 | `sf-evidence-20261219-092340` | `local-ollama/qwen2.5:1.5b` (operator-selected rerun) | tech (et-tech-01) attempt 1-3 | `TECH_EXIT=2`, `status=completed`, `0 committed · 1 stuck · 0 blocked`, failure `MODEL_PROVIDER_REQUEST_TIMEOUT` (all 3 attempts). Script aborted before nontech/guard. | `sprints/sprint-43-easytutor-proving/evidence/20261219-092340-tech-timeout-qwen2.5-1.5b/` (`looprun_*.md`, `looprun_*.json`, `run-summary.log`, `gem-meta.txt`) |
 
+| `sf-evidence-20261219-103055` | `local-ollama/qwen2.5-coder:3b` + provider `timeoutMs=600000` (egress cap fix) | tech (et-tech-01) attempt 1-3 | `TECH_EXIT=2`, `status=completed`, `0 committed · 1 stuck · 0 blocked`, failure `IMPLEMENTER_OUTPUT_MALFORMED` (model returned invalid JSON with `//` comment; 3/3 attempts). No 120s timeout after egress-cap fix. Script aborted before nontech/guard. | `sprints/sprint-43-easytutor-proving/evidence/20261219-103055-tech-malformed-qwen2.5-coder-3b/` (`looprun_*.md`, `looprun_*.json`, `run-summary.log`, `gem-meta.txt`) |
+
 Both evidence bundles are sanitized copies (Gem home paths redacted; no secrets/tokens).
 
 ### What this proves
@@ -70,7 +72,9 @@ Both evidence bundles are sanitized copies (Gem home paths redacted; no secrets/
   (3/3 `MODEL_PROVIDER_REQUEST_TIMEOUT`).
 - `qwen2.5:1.5b` (selected for rerun) also timed out on the real implementer request
   (3/3 `MODEL_PROVIDER_REQUEST_TIMEOUT`).
-- Net: local model capacity/latency for the factory implementer prompt is the current blocker; gates were not weakened.
+- Root cause for the 120s cap: `egressJson` capped timeout at 120000ms even when provider timeout was 600000ms; fixed in `0959926`.
+- With 600s effective timeout, `qwen2.5-coder:3b` returned but output was malformed JSON (`IMPLEMENTER_OUTPUT_MALFORMED`, 3/3) — model quality/format compliance blocker.
+- Net: local CPU-only model is not yet producing valid implementer output for this unit; gates were not weakened.
 
 ## Environment / verification notes
 
@@ -86,6 +90,7 @@ Both evidence bundles are sanitized copies (Gem home paths redacted; no secrets/
   sandbox-visible node_modules handling, same-filesystem default).
 - `sprints/sprint-43-easytutor-proving/et-tech-01.task.md` - model pinned for runnable local proving.
 - `sprints/sprint-43-easytutor-proving/et-guard-01.task.md` - model pinned for runnable local proving.
+- `src/utils/egressGuard.ts` - raised egress timeout cap to 600000ms so provider `timeoutMs` is honored.
 - `sprints/sprint-43-easytutor-proving/WSL2-RUNBOOK.md` - operator runbook.
 - `sprints/sprint-43-easytutor-proving/evidence/*` - sanitized run evidence.
 
