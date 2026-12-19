@@ -228,7 +228,7 @@ export async function egressJson(options: EgressOptions): Promise<{ status: numb
   const isLocal = LOCAL_PROVIDER_KINDS.has(options.kind);
   if (!isLocal) await assertResolvedAddressesAllowed(url.hostname);
   const target = new URL(`${url.toString().replace(/\/$/, '')}${options.pathname}`);
-  const timeoutMs = Math.min(Math.max(options.timeoutMs ?? 30_000, 1_000), 120_000);
+  const timeoutMs = Math.min(Math.max(options.timeoutMs ?? 30_000, 1_000), 600_000);
   const maxBytes = Math.min(Math.max(options.maxResponseBytes ?? 5_000_000, 1_024), 20_000_000);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
