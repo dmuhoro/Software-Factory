@@ -16,8 +16,8 @@ caller can refuse to cite (or surface) unsourced content.
 - Wiring the splitter into `retrieveRelevantChunks` is explicitly out of scope for this unit; integration is a follow-up once the gate itself is proven.
 
 ## Models
-models.implementer: local-ollama/qwen2.5:1.5b
-models.reviewer: local-ollama/qwen2.5:1.5b
+models.implementer: local-ollama/qwen2.5-coder:3b
+models.reviewer: local-ollama/qwen2.5-coder:3b
 
 ## Verification
 node_modules/.bin/vitest run tests/lib/retrieval.provenance.test.ts
