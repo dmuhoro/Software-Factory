@@ -1,0 +1,433 @@
+{
+  "runId": "looprun_f068c15f62a562abc6845150",
+  "status": "completed",
+  "startedAt": "2026-12-18T20:10:39.584Z",
+  "repo": "/home/<gem-user>/.cache/sf-proving/easytutor-disposable",
+  "taskDocument": "/home/<gem-user>/workspace/projects/Software-Factory/sprints/sprint-43-easytutor-proving/et-tech-01.task.md",
+  "taskDocumentHash": "sha256:8ed3c348a51be1cdb5f35fdddfc50d74127a42817e430da9b5f29bdd33d16bf0",
+  "doctrineDigest": "sha256:e349e11c2b1cd700b38bf0b7e512da0ab9d7c724e5dc945399b4cd174cabe8af",
+  "execution": "sequential",
+  "attemptCap": 3,
+  "tenantId": "default",
+  "quarantineCount": 4,
+  "isolation": {
+    "doctrineRoot": "/home/<gem-user>/workspace/projects/Software-Factory/doctrine",
+    "doctrineDigest": "sha256:e349e11c2b1cd700b38bf0b7e512da0ab9d7c724e5dc945399b4cd174cabe8af",
+    "targetRepo": "/home/<gem-user>/.cache/sf-proving/easytutor-disposable",
+    "stagedAt": "2026-12-18T20:10:39.569Z",
+    "quarantine": [
+      {
+        "relativePath": ".agents/workflows/eas-build.md",
+        "sha256": "sha256:6350cb5095548d0f0a53bc7f99a35beb9de0e43c699b32ebd89c461faebe927c",
+        "bytes": 1100,
+        "action": "recorded-not-read"
+      },
+      {
+        "relativePath": "AGENTS.md",
+        "sha256": "sha256:58be42bfff017df60a8390836cf905618f5d89aa89da4bf76ab25029402a75a8",
+        "bytes": 3521,
+        "action": "recorded-not-read"
+      },
+      {
+        "relativePath": "CLAUDE.md",
+        "sha256": "sha256:ee007c4f1b66e2c69af3474f68d95ce634fc761a73c87a1deb44ad3cde792741",
+        "bytes": 2285,
+        "action": "recorded-not-read"
+      },
+      {
+        "relativePath": "tests/fixtures/boundary/clean/.cursor/editor-config.txt",
+        "sha256": "sha256:33a5b4efa5f0b6b63a6625e426fdfc5025514be29afbe83884bea3b9842116cd",
+        "bytes": 44,
+        "action": "recorded-not-read"
+      }
+    ],
+    "readStrategy": "parallel"
+  },
+  "units": [
+    {
+      "unitId": "M1",
+      "milestoneId": "M1",
+      "title": "provenance splitter shipped with tests",
+      "type": "feat",
+      "criteria": [
+        {
+          "id": "M1-c1",
+          "text": "`lib/retrieval/provenance.ts` exports `splitChunksBySourceProvenance` returning `{ cited, quarantined }`",
+          "check": "node_modules/.bin/vitest run tests/lib/retrieval.provenance.test.ts"
+        },
+        {
+          "id": "M1-c2",
+          "text": "chunks with missing, blank, or non-string sources land in `quarantined`, never in `cited`",
+          "check": "node_modules/.bin/vitest run tests/lib/retrieval.provenance.test.ts"
+        },
+        {
+          "id": "M1-c3",
+          "text": "the disposable target still typechecks and lints clean",
+          "check": "node_modules/.bin/tsc --noEmit && node_modules/.bin/eslint lib/retrieval/provenance.ts tests/lib/retrieval.provenance.test.ts"
+        }
+      ],
+      "verify": "node_modules/.bin/vitest run tests/lib/retrieval.provenance.test.ts && node_modules/.bin/tsc --noEmit && node_modules/.bin/eslint lib/retrieval/provenance.ts tests/lib/retrieval.provenance.test.ts",
+      "dependsOn": [],
+      "status": "stuck",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-18T20:10:39.680Z",
+          "finishedAt": "2026-12-18T20:12:41.327Z",
+          "stage": "implement",
+          "passed": false,
+          "reason": "MODEL_PROVIDER_REQUEST_TIMEOUT",
+          "detail": "MODEL_PROVIDER_REQUEST_TIMEOUT",
+          "failureClass": "model"
+        },
+        {
+          "attempt": 2,
+          "startedAt": "2026-12-18T20:12:41.340Z",
+          "finishedAt": "2026-12-18T20:14:41.462Z",
+          "stage": "implement",
+          "passed": false,
+          "reason": "MODEL_PROVIDER_REQUEST_TIMEOUT",
+          "detail": "MODEL_PROVIDER_REQUEST_TIMEOUT",
+          "failureClass": "model"
+        },
+        {
+          "attempt": 3,
+          "startedAt": "2026-12-18T20:14:41.479Z",
+          "finishedAt": "2026-12-18T20:16:41.599Z",
+          "stage": "implement",
+          "passed": false,
+          "reason": "MODEL_PROVIDER_REQUEST_TIMEOUT",
+          "detail": "MODEL_PROVIDER_REQUEST_TIMEOUT",
+          "failureClass": "model"
+        }
+      ],
+      "startedAt": "2026-12-18T20:10:39.667Z",
+      "failureClass": "model",
+      "finishedAt": "2026-12-18T20:16:41.598Z"
+    }
+  ],
+  "commits": [],
+  "gates": [
+    {
+      "id": "doctrine-integrity",
+      "stage": "plan",
+      "timing": "before",
+      "passed": true,
+      "blocking": true,
+      "detail": "manifest verified, digest sha256:e349e11c2b1c…",
+      "checkedAt": "2026-12-18T20:10:39.606Z"
+    },
+    {
+      "id": "doctrine-isolation",
+      "stage": "plan",
+      "timing": "before",
+      "passed": true,
+      "blocking": true,
+      "detail": "4 instruction file(s) still match their quarantine hashes",
+      "checkedAt": "2026-12-18T20:10:39.616Z"
+    },
+    {
+      "id": "resource-admission",
+      "stage": "plan",
+      "timing": "before",
+      "passed": true,
+      "blocking": true,
+      "detail": "free=7778MB load/cpu=0.077 cpus=4 cap=1",
+      "checkedAt": "2026-12-18T20:10:39.618Z"
+    },
+    {
+      "id": "plan-is-executable",
+      "stage": "plan",
+      "timing": "after",
+      "passed": true,
+      "blocking": true,
+      "detail": "1 unit(s), verification via node-npm",
+      "checkedAt": "2026-12-18T20:10:39.637Z"
+    },
+    {
+      "id": "resource-admission",
+      "stage": "implement",
+      "timing": "before",
+      "passed": true,
+      "blocking": true,
+      "detail": "free=7775MB load/cpu=0.077 cpus=4 cap=1",
+      "checkedAt": "2026-12-18T20:10:39.733Z"
+    },
+    {
+      "id": "model-assignment",
+      "stage": "implement",
+      "timing": "before",
+      "passed": true,
+      "blocking": true,
+      "detail": "7 role(s) resolved; this run calls implementer=local-ollama/qwen2.5-coder:3b(ta<redacted-secret>)",
+      "checkedAt": "2026-12-18T20:10:39.738Z"
+    },
+    {
+      "id": "no-op-unit",
+      "stage": "implement",
+      "timing": "before",
+      "passed": true,
+      "blocking": true,
+      "detail": "unit verification does not pass before work: node_modules/.bin/vitest run tests/lib/retrieval.provenance.test.ts && node_modules/.bin/tsc --noEmit && node_modules/.bin/eslint lib/retrieval/provenance.ts tests/lib/retrieval.provenance.test.ts exited 1",
+      "checkedAt": "2026-12-18T20:10:41.226Z"
+    },
+    {
+      "id": "resource-admission",
+      "stage": "implement",
+      "timing": "before",
+      "passed": true,
+      "blocking": true,
+      "detail": "free=7895MB load/cpu=0.015 cpus=4 cap=1",
+      "checkedAt": "2026-12-18T20:12:41.380Z"
+    },
+    {
+      "id": "model-assignment",
+      "stage": "implement",
+      "timing": "before",
+      "passed": true,
+      "blocking": true,
+      "detail": "7 role(s) resolved; this run calls implementer=local-ollama/qwen2.5-coder:3b(ta<redacted-secret>)",
+      "checkedAt": "2026-12-18T20:12:41.384Z"
+    },
+    {
+      "id": "no-op-unit",
+      "stage": "implement",
+      "timing": "before",
+      "passed": true,
+      "blocking": true,
+      "detail": "the starting tree is unchanged from attempt 1, where this unit’s verification did not pass; re-running the same command would say the same thing",
+      "checkedAt": "2026-12-18T20:12:41.385Z"
+    },
+    {
+      "id": "resource-admission",
+      "stage": "implement",
+      "timing": "before",
+      "passed": true,
+      "blocking": true,
+      "detail": "free=7907MB load/cpu=0.018 cpus=4 cap=1",
+      "checkedAt": "2026-12-18T20:14:41.518Z"
+    },
+    {
+      "id": "model-assignment",
+      "stage": "implement",
+      "timing": "before",
+      "passed": true,
+      "blocking": true,
+      "detail": "7 role(s) resolved; this run calls implementer=local-ollama/qwen2.5-coder:3b(ta<redacted-secret>)",
+      "checkedAt": "2026-12-18T20:14:41.521Z"
+    },
+    {
+      "id": "no-op-unit",
+      "stage": "implement",
+      "timing": "before",
+      "passed": true,
+      "blocking": true,
+      "detail": "the starting tree is unchanged from attempt 1, where this unit’s verification did not pass; re-running the same command would say the same thing",
+      "checkedAt": "2026-12-18T20:14:41.522Z"
+    },
+    {
+      "id": "doctrine-integrity",
+      "stage": "report",
+      "timing": "before",
+      "passed": true,
+      "blocking": true,
+      "detail": "manifest verified, digest sha256:e349e11c2b1c…",
+      "checkedAt": "2026-12-18T20:16:41.629Z"
+    },
+    {
+      "id": "evidence-is-machine-derived",
+      "stage": "report",
+      "timing": "after",
+      "passed": true,
+      "blocking": true,
+      "detail": "the report claims no evidence: 0 commits, 1 unit(s) recorded STUCK",
+      "checkedAt": "2026-12-18T20:16:41.643Z"
+    },
+    {
+      "id": "bug-diagnosis-evidence",
+      "stage": "report",
+      "timing": "after",
+      "passed": true,
+      "blocking": true,
+      "detail": "bug-diagnosis-evidence: A unknown failure at report with no recognised signal in the refusal; inspect the raw attempt detail before acting. Pointers: no location. Remediation: Read the attempt reason and detail verbatim in the unit report and diagnose from the raw refusal; if it recurs, it needs a new class in loopFailureClass.ts. — uncertain; read the raw refusal.",
+      "checkedAt": "2026-12-18T20:16:41.645Z"
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-12-18T20:10:39.618Z",
+      "stage": "plan",
+      "level": "info",
+      "message": "3 gate(s) passed at plan.before"
+    },
+    {
+      "at": "2026-12-18T20:10:39.637Z",
+      "stage": "plan",
+      "level": "info",
+      "message": "1 gate(s) passed at plan.after"
+    },
+    {
+      "at": "2026-12-18T20:10:39.650Z",
+      "stage": "plan",
+      "level": "info",
+      "message": "plan accepted: 1 unit(s), attempt cap 3, doctrine sha256:e349e11c2b1c…"
+    },
+    {
+      "at": "2026-12-18T20:10:39.667Z",
+      "stage": "run",
+      "level": "info",
+      "message": "unit M1 started — provenance splitter shipped with tests"
+    },
+    {
+      "at": "2026-12-18T20:10:39.680Z",
+      "stage": "implement",
+      "level": "info",
+      "message": "unit M1 attempt 1/3 starting"
+    },
+    {
+      "at": "2026-12-18T20:10:41.226Z",
+      "stage": "implement",
+      "level": "info",
+      "message": "3 gate(s) passed at implement.before"
+    },
+    {
+      "at": "2026-12-18T20:12:41.271Z",
+      "stage": "implement",
+      "level": "warn",
+      "message": "unit M1 attempt 1 refused at implement: MODEL_PROVIDER_REQUEST_TIMEOUT"
+    },
+    {
+      "at": "2026-12-18T20:12:41.326Z",
+      "stage": "implement",
+      "level": "error",
+      "message": "unit M1 is stuck: MODEL_PROVIDER_REQUEST_TIMEOUT"
+    },
+    {
+      "at": "2026-12-18T20:12:41.340Z",
+      "stage": "implement",
+      "level": "info",
+      "message": "unit M1 attempt 2/3 starting"
+    },
+    {
+      "at": "2026-12-18T20:12:41.385Z",
+      "stage": "implement",
+      "level": "info",
+      "message": "3 gate(s) passed at implement.before"
+    },
+    {
+      "at": "2026-12-18T20:14:41.414Z",
+      "stage": "implement",
+      "level": "warn",
+      "message": "unit M1 attempt 2 refused at implement: MODEL_PROVIDER_REQUEST_TIMEOUT"
+    },
+    {
+      "at": "2026-12-18T20:14:41.462Z",
+      "stage": "implement",
+      "level": "error",
+      "message": "unit M1 is stuck: MODEL_PROVIDER_REQUEST_TIMEOUT"
+    },
+    {
+      "at": "2026-12-18T20:14:41.479Z",
+      "stage": "implement",
+      "level": "info",
+      "message": "unit M1 attempt 3/3 starting"
+    },
+    {
+      "at": "2026-12-18T20:14:41.522Z",
+      "stage": "implement",
+      "level": "info",
+      "message": "3 gate(s) passed at implement.before"
+    },
+    {
+      "at": "2026-12-18T20:16:41.550Z",
+      "stage": "implement",
+      "level": "warn",
+      "message": "unit M1 attempt 3 refused at implement: MODEL_PROVIDER_REQUEST_TIMEOUT"
+    },
+    {
+      "at": "2026-12-18T20:16:41.598Z",
+      "stage": "implement",
+      "level": "error",
+      "message": "unit M1 is stuck: MODEL_PROVIDER_REQUEST_TIMEOUT"
+    },
+    {
+      "at": "2026-12-18T20:16:41.629Z",
+      "stage": "report",
+      "level": "info",
+      "message": "1 gate(s) passed at report.before"
+    }
+  ],
+  "models": [
+    {
+      "role": "architect",
+      "tier": "frontier",
+      "providerId": "frontier",
+      "model": "claude-sonnet-4-5",
+      "source": "doctrine"
+    },
+    {
+      "role": "planner",
+      "tier": "frontier",
+      "providerId": "frontier",
+      "model": "claude-sonnet-4-5",
+      "source": "doctrine"
+    },
+    {
+      "role": "drafter",
+      "tier": "cheap",
+      "providerId": "local",
+      "model": "qwen2.5-coder:14b",
+      "source": "doctrine"
+    },
+    {
+      "role": "implementer",
+      "tier": "cheap",
+      "providerId": "local-ollama",
+      "model": "qwen2.5-coder:3b",
+      "source": "ta<redacted-secret>"
+    },
+    {
+      "role": "reviewer",
+      "tier": "frontier",
+      "providerId": "local-ollama",
+      "model": "qwen2.5-coder:3b",
+      "source": "ta<redacted-secret>"
+    },
+    {
+      "role": "verifier",
+      "tier": "cheap",
+      "providerId": "local",
+      "model": "qwen2.5-coder:14b",
+      "source": "doctrine"
+    },
+    {
+      "role": "reporter",
+      "tier": "cheap",
+      "providerId": "local",
+      "model": "qwen2.5-coder:14b",
+      "source": "doctrine"
+    }
+  ],
+  "narrationRejected": 0,
+  "eventsPath": "/home/<gem-user>/workspace/sf-evidence-20261218-231036/tech/looprun_f068c15f62a562abc6845150.events.jsonl",
+  "memories": {
+    "recorded": [
+      "ffc4f0eb35318c196238"
+    ],
+    "consulted": [
+      "b5464067bb0278ab738c",
+      "0d92cfc661ca2b046059",
+      "16b5db0543d2d2d0cf3c",
+      "ffc4f0eb35318c196238"
+    ]
+  },
+  "contextCompression": {
+    "segments": 2,
+    "originalBytes": 60,
+    "compressedBytes": 60,
+    "ratio": 0,
+    "evidencePreserved": 2
+  },
+  "finishedAt": "2026-12-18T20:16:41.645Z",
+  "failureClass": "model"
+}

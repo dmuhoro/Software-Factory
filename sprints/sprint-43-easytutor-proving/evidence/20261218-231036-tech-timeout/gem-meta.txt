@@ -1,0 +1,4 @@
+gem_head=30083e9
+gem_branch=release/real-world-readiness
+gem_status=1 dirty lines
+2026-12-19T08:06:10+03:00

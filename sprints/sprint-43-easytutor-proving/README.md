@@ -1,6 +1,6 @@
 # Sprint 43 — Proving run against disposable EasyTutor
 
-**Status:** prepared (dry-run on Linux) · **Date:** 2026-12-17 · **Release:** none (proving sprint, no version bump)
+**Status:** BLOCKED (live runs executed; no verified unit committed) · **Date:** 2026-12-19 · **Release:** none (proving sprint, no version bump)
 
 ## Goal
 
@@ -30,21 +30,69 @@ repository, and hand the 16 GB Windows worker an exact execution runbook.
   settle STUCK with zero commits, exit code 2, and a full audit trail. Proves the
   fail-closed path; a commit here would be evidence of a broken gate.
 
-## Evidence (Linux dry-run, this session)
+## Real execution outcome (Gem WSL2 worker, 2026-12-18/19)
 
-- `scripts/prepare-disposable-easytutor.sh` — clone created, `git remote -v` empty.
-- `npm run intake:compile -- --brief sprints/sprint-43-easytutor-proving/et-nontech-01.brief.json --provider local-ollama --model gpt-oss:20b-cloud --out /tmp/et-nontech-01.task.md` — compiles; output passes the loop's own parser.
-- All three task documents parse (`parseTaskDocument` accepts; milestones/criteria/verify resolve).
-- Real EasyTutor toolchain proven in the disposable clone: `vitest run tests/lib/curriculum/registry.test.ts` → 5/5.
-- Live loop runs were NOT executed here: this host cannot unshare a sandbox
-  (`bwrap` denied), so any loop run would fail closed before proving anything. Live
-  execution is the Windows worker's job (Task 4 runbook).
+**Result: NOT PROVEN.** The hardened Sprint 43 script was executed on Gem over
+Tailscale+SSH (control plane orchestrated, Gem ran the heavy/sandboxed work). The
+disposable EasyTutor clone was recreated each run (`origin` removed, clean git status,
+`node_modules` hardlinked into the clone for sandbox visibility). No real EasyTutor
+repository was modified or pushed.
 
-## Limits / honesty
+### Runs (evidence)
 
-- No live loop evidence exists yet; the scorecard, cost trace, and commits are captured
-  on the worker, not claimed here.
-- The disposable clone symlinks the source checkout's `node_modules` (4.2 GB); the
-  source tree itself is never written by proving runs.
-- The model/provider names in the task docs are the operator's to provision on the
-  worker (`local-ollama/gpt-oss:20b-cloud`); nothing here mints credentials.
+| Run (Gem EVID) | Model | Unit reached | Outcome | Evidence |
+|---|---|---|---|---|
+| `sf-evidence-20261218-231036` | `local-ollama/qwen2.5-coder:3b` | tech (et-tech-01) attempt 1-3 | `TECH_EXIT=2`, `status=completed`, `0 committed · 1 stuck · 0 blocked`, failure `MODEL_PROVIDER_REQUEST_TIMEOUT` (all 3 attempts). Script aborted before nontech/guard. | `sprints/sprint-43-easytutor-proving/evidence/20261218-231036-tech-timeout/` (`looprun_*.md`, `looprun_*.json`, `run-summary.log`, `gem-meta.txt`) |
+| `sf-evidence-20261219-092340` | `local-ollama/qwen2.5:1.5b` (operator-selected rerun) | tech (et-tech-01) attempt 1-3 | `TECH_EXIT=2`, `status=completed`, `0 committed · 1 stuck · 0 blocked`, failure `MODEL_PROVIDER_REQUEST_TIMEOUT` (all 3 attempts). Script aborted before nontech/guard. | `sprints/sprint-43-easytutor-proving/evidence/20261219-092340-tech-timeout-qwen2.5-1.5b/` (`looprun_*.md`, `looprun_*.json`, `run-summary.log`, `gem-meta.txt`) |
+
+Both evidence bundles are sanitized copies (Gem home paths redacted; no secrets/tokens).
+
+### What this proves
+
+- The fail-closed preflight/safety controls worked: disposable clone had no `origin`; clean-tree
+  preflight enforced; sandbox/bwrap preflight passed; model endpoint was checked before run.
+- The factory loop executed, planned, ran gates, and recorded auditable run reports/events for a
+  real target-shaped unit (no silent pass).
+- The loop did **not** fabricate a commit on failure (0 commits in both runs).
+
+### What this does NOT prove (blocking objective)
+
+- No verified technical EasyTutor commit was produced.
+- No verified non-technical intake-compiled EasyTutor commit was produced.
+- No guard/fail-closed proving unit receipt was produced in these runs (script aborted on tech failure before guard).
+- Therefore Sprint 43's main objective is **not complete**.
+
+## Blocking cause (honest)
+
+- `gpt-oss:20b-cloud` was present in Ollama but returned `401 Unauthorized` through the local
+  OpenAI-compatible endpoint (cloud-tagged / unauthenticated in this setup), so it could not be used.
+- `qwen2.5-coder:3b` responded to small prompts but timed out on the real implementer request
+  (3/3 `MODEL_PROVIDER_REQUEST_TIMEOUT`).
+- `qwen2.5:1.5b` (selected for rerun) also timed out on the real implementer request
+  (3/3 `MODEL_PROVIDER_REQUEST_TIMEOUT`).
+- Net: local model capacity/latency for the factory implementer prompt is the current blocker; gates were not weakened.
+
+## Environment / verification notes
+
+- Control plane: Linux, orchestrated over SSH/Tailscale; Ollama bridge exposed tailnet-only at
+  `http://<control-plane-tailnet-ip>:11434/v1` (ephemeral socat bridge).
+- Gem: Windows WSL2 worker (`Gem`), ran hardened script; evidence captured under `~/workspace/sf-evidence-*`.
+- Android phone connected to control plane for verification readiness: `adb devices` showed the device authorized
+  (`25078RA3EA device`, USB). No EasyTutor mobile build/install was executed as part of Sprint 43.
+
+## Changes made for proving (codebase)
+
+- `scripts/prepare-disposable-easytutor.sh` - hardened disposable clone prep (no-origin safety, clean-tree compatibility,
+  sandbox-visible node_modules handling, same-filesystem default).
+- `sprints/sprint-43-easytutor-proving/et-tech-01.task.md` - model pinned for runnable local proving.
+- `sprints/sprint-43-easytutor-proving/et-guard-01.task.md` - model pinned for runnable local proving.
+- `sprints/sprint-43-easytutor-proving/WSL2-RUNBOOK.md` - operator runbook.
+- `sprints/sprint-43-easytutor-proving/evidence/*` - sanitized run evidence.
+
+## Next step (to actually complete Sprint 43)
+
+Re-run on a model/runtime that can complete the implementer request within timeout (or adjust model runtime
+capacity on Gem) **without weakening gates**. Required success receipts remain:
+1. tech unit: exit 0 + exactly 1 new EasyTutor commit.
+2. nontech intake unit: exit 0 + exactly 1 new EasyTutor commit.
+3. guard unit: exit 2 + zero new commits + STUCK/failure evidence.
