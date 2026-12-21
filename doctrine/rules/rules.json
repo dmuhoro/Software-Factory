@@ -113,6 +113,13 @@
       "enforcement": "unrelated-writes",
       "stages": ["commit"],
       "blocking": true
+    },
+    {
+      "id": "R-17-NO-REPEATED-FAILURE",
+      "statement": "An attempt that would repeat a failure signature already recorded for this unit is refused at implement.before, before a model is dialled. Two identical in-run failures, or one reproduced after an earlier run warned about it, are terminal for that attempt; an old memory alone never blocks a fresh run from trying once.",
+      "enforcement": "repeat-failure",
+      "stages": ["implement"],
+      "blocking": true
     }
   ]
 }

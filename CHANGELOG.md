@@ -4,6 +4,27 @@ All notable architectural and code modifications are documented here.
 
 ## [Unreleased]
 
+## [4.24.0] - 2026-12-21 — Anti-repeat gate, blocking
+
+### Added
+- **`repeat-failure` gate (`src/services/repeatFailureService.ts`, `src/services/loopGates.ts`, `npm run verify:repeat-failure`).** The loop's recorded failures now enforce a decision instead of only advising the prompt. At `implement.before` — the last boundary before a model is dialled — an attempt is refused when two prior attempts of the same unit have failed with the same signature, or when the unit has just reproduced a signature an earlier run already warned about. The signature is built only from factory-written fields (failure class, refusal code, emitted gate ids); command output, paths, timings and digests never enter it.
+- **No-deadlock rule.** An old memory alone never blocks a fresh run: the unit may always be tried once. A memory written by the current run is not treated as a prior warning, so attempt 2 still receives the feedback before it can be refused. A different failure class or gate is not mistaken for the same mistake. Provider codes marked `Retry shortly` (`MODEL_PROVIDER_NOT_AVAILABLE`, `MODEL_PROVIDER_REQUEST_TIMEOUT`, `MODEL_PROVIDER_REQUEST_UNSUPPORTED`) remain bounded retries under the doctrine attempt cap, not repeat refusals. A caller with no unit record is refused rather than silently allowed.
+- **Enforced, not advisory.** The gate id is in `gateIds.ts`, `GATE_FAILURE_CLASSES` (`policy`), `doctrine/hooks/hooks.json` (`implement.before`) and doctrine rule `R-17-NO-REPEATED-FAILURE`; the manifest is re-pinned. The refusal is a normal blocking gate result on the real run record, so it names the signature and the earlier attempt. The boundary and anti-deadlock rule are recorded in `docs/adr/ADR-023-repeat-failures-are-blocked-before-model-calls.md`.
+- **Real-path proof (`test/repeat-failure.test.ts`, 9 cases).** Pure signature/detection cases plus three `ExecutionLoopService.run` cases against a real git repository and stub model port: a repeated in-run failure stops before the third model call; a failure reproduced after an earlier run's warning stops before the second; a changed approach still commits. The named gate script also asserts the decision service contains no store, model, clock, randomness or file I/O — no second ledger and no hidden model call.
+
+### Verified
+- `npm run verify:repeat-failure` → `4 passed, 0 failed`; targeted test → `9 passed, 0 failed`.
+- Negative controls on the real test: disabling the gate (`6/3`, exit 1), not threading cross-run signatures (`8/1`, exit 1), raising the in-run threshold from 2 to 3 (`6/3`, exit 1), and counting retry-shortly provider codes (`8/1`, exit 1); each source was restored and hash-verified. A same-run memory initially counted as a prior warning made the real-path test fail `1 !== 2`; the source excluded it, not the test. A full-suite run also caught a timeout being treated as a repeat; the rule was fixed, not `parallel-execution.test.ts`.
+- Full gates re-run after the final render: `npm test` → 816 passed / 0 failed;
+  `test/loop-execution.test.ts` → 17/17 (one assertion fixed to exclude review prompts from the
+  implementer-call count — the fix is recorded in `sprints/sprint-45-anti-repeat-gate.md`);
+  lint, knip, build, docs (7/0), chamber-contract (10/0), guided-intake (8/0),
+  self-hosted-workflow (8/0), release `--pre-release` and secret gates green, `git diff --check` clean.
+
+### Limits / honesty
+- This blocks repetition of an identical recorded signature; it does not invent a new approach. Recovering a stuck unit still requires a changed task, a different check, or operator action.
+- Cross-run enforcement only fires once the current run has reproduced the warned failure. A past failure alone intentionally remains advisory, so a unit whose brief has changed is never permanently blocked.
+
 ## [4.23.0] - 2026-12-21 — Operator contract adapter, read-only
 
 ### Added

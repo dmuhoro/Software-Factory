@@ -36,7 +36,7 @@ test('self-hosted workflow runs only credential-free gates, with a fail-closed s
   const wf = fs.readFileSync(workflowPath, 'utf8');
   for (const gate of [
     'npm ci', 'npm run lint', 'npm run knip', 'npm run verify:eval',
-    'npm run verify:deploy-adapter', 'npm run verify:guided-intake', 'npm run verify:chamber-contract', 'npm run verify:docs',
+    'npm run verify:deploy-adapter', 'npm run verify:guided-intake', 'npm run verify:chamber-contract', 'npm run verify:repeat-failure', 'npm run verify:docs',
     'npm run verify:secrets', 'verify-release.sh --pre-release', 'bwrap --version',
     'npm run build', 'npm run verify:self-hosted-workflow',
   ]) {

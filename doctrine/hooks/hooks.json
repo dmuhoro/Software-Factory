@@ -7,7 +7,7 @@
       "after": ["plan-is-executable"]
     },
     "implement": {
-      "before": ["resource-admission", "model-assignment", "no-op-unit"],
+      "before": ["resource-admission", "model-assignment", "no-op-unit", "repeat-failure"],
       "after": ["claimed-files-exist"]
     },
     "verify": {

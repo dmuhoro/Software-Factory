@@ -5,6 +5,7 @@ import { DoctrineIsolationService, type IsolationManifest } from './doctrineIsol
 import { ResourceGovernorService } from './resourceGovernorService';
 import type { GroundTruthProof } from './groundTruthService';
 import type { LoopFailureClass } from './loopFailureClass';
+import { detectRepeatFailure } from './repeatFailureService';
 import { extractLocators, runCommand } from './groundTruthService';
 import { stageAndScanSecrets } from './commitService';
 import { unrelatedWritesIn } from './unrelatedWrites';
@@ -62,6 +63,11 @@ export interface GateContext {
    * unguarded gate.
    */
   unrelatedWrites?: { enforce: boolean; allow: string[] };
+  /**
+   * Signatures of this unit's failure memories from earlier runs, read before this attempt.
+   * Used by `repeat-failure`; when absent the gate still enforces in-run repeats and says so.
+   */
+  priorFailureSignatures?: readonly string[];
 }
 
 interface GateOutcome {
@@ -176,6 +182,20 @@ const REGISTRY: Record<GateId, GateFn> = {
       passed: false,
       detail: `unit ${ctx.unit?.unitId ?? 'unknown'} verification already passes on the starting tree: ${declared} — nothing this attempt could change; drop the unit or tighten its criterion`,
     };
+  },
+
+  'repeat-failure': (ctx) => {
+    // This gate is only meaningful at the real pre-model boundary with a unit record. A caller
+    // that cannot show the unit's history cannot prove this attempt is not a repeat: refuse.
+    if (!ctx.unit) {
+      return { passed: false, detail: 'no unit record was supplied, so a repeated failure cannot be ruled out' };
+    }
+    const verdict = detectRepeatFailure({
+      attempts: ctx.unit.attempts,
+      priorFailureSignatures: ctx.priorFailureSignatures,
+      unitId: ctx.unit.unitId,
+    });
+    return { passed: !verdict.repeated, detail: verdict.detail };
   },
 
   'claimed-files-exist': (ctx) => {

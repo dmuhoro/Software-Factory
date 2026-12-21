@@ -25,6 +25,7 @@ export const GATE_IDS = [
   'unrelated-writes',
   'bug-diagnosis-evidence',
   'ast-structural-verification',
+  'repeat-failure',
 ] as const;
 
 export type GateId = (typeof GATE_IDS)[number];

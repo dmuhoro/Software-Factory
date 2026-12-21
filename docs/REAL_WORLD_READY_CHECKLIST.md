@@ -11,6 +11,8 @@ operation, or end-to-end execution for any non-technical job.
   approval boundary.
 - Running the unattended loop against a clean git repository with a task document that
   names real verification commands.
+- Refusing to spend another model call on a failure signature already recorded for that unit
+  (`npm run verify:repeat-failure`); a past failure alone never blocks a fresh first attempt.
 - Producing a verified commit, a run report, durable evidence, and (when a model provider
   is configured) token/latency/cost traces for model calls.
 - Running the **deterministic AI eval gate** (`npm run verify:eval`) as a regression/budget

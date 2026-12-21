@@ -95,6 +95,13 @@
     "proves": "npm test -- test/loop-failure-class.test.ts"
   },
   {
+    "id": "anti-repeat-gate",
+    "title": "Anti-repeat failure gate",
+    "status": "live",
+    "summary": "A blocking implement.before gate refuses an attempt whose failure signature has already been recorded for this unit — twice in this run, or once after an earlier run warned about it — before any model is called. An old memory alone never blocks a fresh run, and the decision service keeps no second ledger.",
+    "proves": "npm run verify:repeat-failure"
+  },
+  {
     "id": "unrelated-writes-guard",
     "title": "Unrelated-writes guard (shadow)",
     "status": "live",
@@ -353,6 +360,7 @@
     <tr><td>Unattended execution loop</td><td><span class="ok">live</span></td><td><code>npm run verify:loop</code></td></tr>
     <tr><td>Interactive intake (grill session)</td><td><span class="ok">live</span></td><td><code>npm test -- test/grill-session.test.ts</code></td></tr>
     <tr><td>Durable failure classification</td><td><span class="ok">live</span></td><td><code>npm test -- test/loop-failure-class.test.ts</code></td></tr>
+    <tr><td>Anti-repeat failure gate</td><td><span class="ok">live</span></td><td><code>npm run verify:repeat-failure</code></td></tr>
     <tr><td>Unrelated-writes guard (shadow)</td><td><span class="ok">live</span></td><td><code>npm test -- test/unrelated-writes.test.ts</code></td></tr>
     <tr><td>Bounded learning digest</td><td><span class="ok">live</span></td><td><code>GET /api/loop/learning-digest</code></td></tr>
     <tr><td>One model-egress door</td><td><span class="ok">live</span></td><td><code>npm test -- test/egress-confinement.test.ts</code></td></tr>

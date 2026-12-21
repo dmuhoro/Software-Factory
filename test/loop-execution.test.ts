@@ -298,13 +298,13 @@ test('the loop commits two verified units unattended, with every gate executed a
   });
 });
 
-test('a unit that fails verification is attempted exactly cap times, marked STUCK, and the run continues', async () => {
+test('a deterministic repeated verification failure is refused before a third model call, marked STUCK, and the run continues', async () => {
   const repo = makeTarget('stuck');
   const task = writeTask('stuck', MILESTONES_TWO);
 
   await withStub((prompt) => (prompt.includes('Unit: M1')
     ? { files: [{ path: 'feature-a.txt', content: 'wrong content\n' }], notes: 'done, trust me' }
-    : { files: [{ path: 'feature-b.txt', content: 'beta\n' }] }), async () => {
+    : { files: [{ path: 'feature-b.txt', content: 'beta\n' }] }), async (stub) => {
     const outcome = await ExecutionLoopService.run({ repo, taskDocument: task, tenantId: TENANT });
     const { record } = outcome;
 
@@ -313,20 +313,29 @@ test('a unit that fails verification is attempted exactly cap times, marked STUC
     const failed = record.units.find((unit) => unit.unitId === 'M1')!;
     const succeeded = record.units.find((unit) => unit.unitId === 'M2')!;
     assert.equal(failed.status, 'stuck');
-    assert.equal(failed.attempts.length, 3, 'the cap is three attempts, not an unbounded retry');
+    assert.equal(failed.attempts.length, 3, 'the third slot is a refusal, not another model call');
     assert.equal(succeeded.status, 'done', 'an independent unit ran after the stuck one');
 
-    // Every attempt names the stage it died in and quotes the real refusal.
-    for (const attempt of failed.attempts) {
+    // The first two attempts really ran the check and quoted its refusal.
+    for (const attempt of failed.attempts.slice(0, 2)) {
       assert.equal(attempt.stage, 'verify');
       assert.equal(attempt.passed, false);
       assert.equal(attempt.failureClass, 'verification', 'a failed ground-truth check must classify as verification');
       assert.match(attempt.detail, /cmd:unit-M1|check-a|exit 1/);
     }
-    assert.equal(failed.failureClass, 'verification', 'the stuck unit carries the class of its last failure');
-    assert.equal(record.failureClass, 'verification', 'the run carries its dominant failure class');
-    // The class is durable: it is in the persisted report, not only in memory.
-    assert.match(fs.readFileSync(outcome.reportFiles.markdown, 'utf8'), /## Failure classes[\s\S]*- verification: 3/);
+    // The third slot is refused at the real implement.before boundary, before a model is dialled.
+    const repeat = failed.attempts[2];
+    assert.equal(repeat.stage, 'implement');
+    assert.equal(repeat.passed, false);
+    assert.equal(repeat.failureClass, 'policy', 'the repeat gate is a policy gate (ADR-023)');
+    assert.match(repeat.detail, /repeat-failure/);
+    assert.match(repeat.detail, /verification:GATE\(ground-truth\)/, 'the refusal names the exact repeated signature');
+    assert.match(repeat.detail, /before any model is dialled/);
+    assert.equal(stub.prompts.filter((prompt) => prompt.includes('Unit: M1')).length, 2, 'M1 got two model calls, not three');
+    assert.equal(failed.failureClass, 'policy', 'the terminal refusal is the repeat gate');
+    assert.equal(record.failureClass, 'verification', 'the run still reports the dominant underlying class');
+    // The classes are durable: the persisted report counts the check failures and the refusal.
+    assert.match(fs.readFileSync(outcome.reportFiles.markdown, 'utf8'), /## Failure classes[\s\S]*- verification: 2[\s\S]*- policy: 1/);
     // The failing attempt's work was rolled back rather than left behind as a half-change.
     assert.equal(fs.existsSync(path.join(repo, 'feature-a.txt')), false, 'a refused attempt left its file on disk');
     assert.equal(gitLines(repo, ['rev-list', '--count', 'HEAD'])[0], '2', 'only the initial commit and M2 landed');
@@ -335,20 +344,28 @@ test('a unit that fails verification is attempted exactly cap times, marked STUC
   });
 });
 
-test('a credential in the staged content is refused at the commit boundary and nothing is committed', async () => {
+test('a credential in staged content is refused at commit, and a repeat is refused before a third model call', async () => {
   const repo = makeTarget('secret');
   const task = writeTask('secret', `### M1: Feature alpha\ntype: feat\nverify: node check-a.cjs\n- [ ] feature-a.txt exists and contains alpha\n`);
 
-  await withStub(() => ({ files: [{ path: 'feature-a.txt', content: 'alpha\nsk-abcdefghijklmnopqrstuvwx\n' }] }), async () => {
+  await withStub(() => ({ files: [{ path: 'feature-a.txt', content: 'alpha\nsk-abcdefghijklmnopqrstuvwx\n' }] }), async (stub) => {
     const outcome = await ExecutionLoopService.run({ repo, taskDocument: task, tenantId: TENANT });
     const { record } = outcome;
 
     assert.equal(outcome.exitCode, 2);
     const unit = record.units[0];
     assert.equal(unit.status, 'stuck');
-    const refusal = unit.attempts.at(-1)!;
-    assert.equal(refusal.failureClass, 'security', 'a credential in the diff is a security failure');
-    assert.match(refusal.detail, /SECRET_CONTENT_REFUSED/, `expected a content refusal, got: ${refusal.detail}`);
+    for (const attempt of unit.attempts.slice(0, 2)) {
+      assert.equal(attempt.stage, 'commit');
+      assert.equal(attempt.failureClass, 'security', 'a credential in the diff is a security failure');
+      assert.match(attempt.detail, /SECRET_CONTENT_REFUSED/, `expected a content refusal, got: ${attempt.detail}`);
+    }
+    const repeat = unit.attempts.at(-1)!;
+    assert.equal(repeat.stage, 'implement', 'the repeated secret was refused before the third model call');
+    assert.equal(repeat.failureClass, 'policy');
+    assert.match(repeat.detail, /security:GATE\(secret-scan\)/);
+    assert.equal(stub.prompts.filter((prompt) => prompt.includes('Unit: M1') && !prompt.includes(REVIEW_MARKER)).length, 2, 'M1 got two implementer calls, not three (review prompts excluded)');
+    assert.equal(stub.prompts.filter((prompt) => prompt.includes(REVIEW_MARKER)).length, 4, 'each real attempt ran both review axes before the commit refusal');
     assert.equal(record.commits.length, 0, 'a commit was created from a refused diff');
     assert.equal(gitLines(repo, ['rev-list', '--count', 'HEAD'])[0], '1', 'only the initial commit exists');
     assert.equal(fs.existsSync(path.join(repo, 'feature-a.txt')), false, 'the refused content is still in the tree');
@@ -565,7 +582,7 @@ verify: node check-a.cjs
   });
 });
 
-test('an unregistered reviewer provider is refused at the review gate before the reviewer is dialled', async () => {
+test('an unregistered reviewer provider is refused at review, and a repeat is refused before a third model call', async () => {
   const repo = makeTarget('review-no-provider');
   const task = path.join(state, 'review-no-provider-task.md');
   // No models.reviewer override: the doctrine assigns the frontier tier, whose provider is not
@@ -593,12 +610,18 @@ verify: node check-a.cjs
     assert.equal(outcome.exitCode, 2, 'the unit must be stuck, not silently unguarded');
     const unit = outcome.record.units[0];
     assert.equal(unit.status, 'stuck');
-    for (const attempt of unit.attempts) {
+    // The first two attempts were refused at the real review boundary.
+    for (const attempt of unit.attempts.slice(0, 2)) {
       assert.equal(attempt.stage, 'review');
       assert.equal(attempt.passed, false);
       assert.match(attempt.detail, /model-assignment/, `refusal names the gate: ${attempt.detail}`);
       assert.match(attempt.detail, /reviewer/, 'refusal names the role');
     }
+    // The third slot is refused before another implementer call would repeat the mistake.
+    const repeat = unit.attempts[2];
+    assert.equal(repeat.stage, 'implement');
+    assert.match(repeat.detail, /policy:GATE\(model-assignment\)/, 'the refusal names the exact repeated signature');
+    assert.equal(stub.prompts.filter((prompt) => prompt.includes('Unit: M1')).length, 2, 'M1 got two model calls, not three');
     const reviewPrompts = stub.prompts.filter((prompt) => prompt.includes(REVIEW_MARKER));
     assert.deepEqual(reviewPrompts, [], 'the unregistered reviewer was dialled anyway');
     assert.equal(gitLines(repo, ['rev-list', '--count', 'HEAD'])[0], '1', 'nothing was committed');

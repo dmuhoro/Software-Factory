@@ -10,6 +10,7 @@ import { FrontierModelService } from './frontierModelService';
 import { ResourceGovernorService } from './resourceGovernorService';
 import { ImplementerService, buildPrompts, readReferencedFiles, type ImplementRequest } from './implementerService';
 import { PersistentMemoryService } from './persistentMemoryService';
+import { signatureFromMemory } from './repeatFailureService';
 import { collectorTotals, createCollector, type CompressionCollector } from './contextCompressionService';
 import { ReviewService, buildReviewPrompts, REVIEW_AXES, type ReviewRequest, type ReviewAxis } from './reviewService';
 import { commitUnit, readLoopVersion } from './commitService';
@@ -249,9 +250,10 @@ const cancellationRequested = new Set<string>();
 function consultMemories(input: {
   tenantId: string;
   unitId: string;
+  currentRunId: string;
   failureClass?: LoopFailureClass;
   event: (level: LoopEvent['level'], stage: LoopEvent['stage'], message: string) => void;
-}): { rendered: string; ids: string[] } {
+}): { rendered: string; ids: string[]; signatures: string[] } {
   try {
     const memories = PersistentMemoryService.consultForUnit({
       tenantId: input.tenantId,
@@ -260,10 +262,20 @@ function consultMemories(input: {
       limit: 5,
     });
     const rendered = PersistentMemoryService.renderConsultation(memories, 5);
-    return { rendered, ids: memories.map((memory) => memory.id) };
+    // The same records feed both the prompt and the pre-model anti-repeat gate, so the gate can
+    // tell "we warned this model and it still repeated the failure" from "nobody ever told it".
+    // A memory written by THIS run is not a prior warning: the driver records each failed attempt
+    // immediately, so counting it here would make attempt 2 look like a cross-run repeat of
+    // attempt 1 and refuse before the model ever got the feedback. Only earlier runs warn.
+    const signatures = memories
+      .filter((memory) => memory.kind === 'warning' && memory.runId !== input.currentRunId)
+      .map(signatureFromMemory);
+    return { rendered, ids: memories.map((memory) => memory.id), signatures };
   } catch (error) {
     input.event('warn', 'implement', `cross-run memory unavailable for ${input.unitId}: ${(error as Error).message}`);
-    return { rendered: '', ids: [] };
+    // Fail closed on the memory, not on the run: no signatures are invented. In-run repeats are
+    // still enforced from the unit's own attempts, which need no ledger read.
+    return { rendered: '', ids: [], signatures: [] };
   }
 }
 
@@ -602,14 +614,35 @@ export class ExecutionLoopService {
           }
         };
 
+        // Cross-run memory is read before the pre-model gates: the `repeat-failure` gate needs the
+        // signatures this unit failed with in earlier runs, and the same records become this
+        // attempt's advisory prior learnings. If the ledger cannot be read, the gate still has the
+        // unit's own attempts and the refusal is recorded — no invented history, no silent allow.
+        const consulted = consultMemories({
+          tenantId: input.tenantId,
+          unitId: unit.id,
+          currentRunId: record.runId,
+          failureClass: unitRecord.failureClass,
+          event: input.event,
+        });
+        if (consulted.ids.length) {
+          record.memories = record.memories ?? { recorded: [], consulted: [] };
+          for (const id of consulted.ids) {
+            if (!record.memories.consulted.includes(id)) record.memories.consulted.push(id);
+          }
+        }
+
         // `no-op-unit` judges the unit's own proof against the tree the unit is about to start
         // from — the rollback above guarantees that tree is the committed state, so a unit whose
         // verification already passes here can never be shown to have done anything.
+        // `repeat-failure` refuses an attempt that would repeat a signature already recorded for
+        // this unit, before any model is dialled.
         enter('implement', 'before', {
           taskOverrides: input.document.models,
           env: childEnv(isolation),
           sandbox: loop.sandbox,
           timeoutMs: loop.verification.timeoutMs,
+          priorFailureSignatures: consulted.signatures,
         });
         const implementRequest: ImplementRequest = {
           tenantId: input.tenantId,
@@ -629,21 +662,6 @@ export class ExecutionLoopService {
         // The unit's referenced files are read in parallel before the prompt is built, so the
         // model context is assembled from concurrent reads rather than a serial queue.
         const referenced = await readReferencedFiles(repo, unit, { concurrency: loop.concurrency.maxParallelDefault });
-        // Cross-run memory: what earlier runs of this factory learned about this unit. It is
-        // read before the prompt is built, so the model sees the history of this unit rather
-        // than only the refusal of the attempt that just failed.
-        const consulted = consultMemories({
-          tenantId: input.tenantId,
-          unitId: unit.id,
-          failureClass: unitRecord.failureClass,
-          event: input.event,
-        });
-        if (consulted.ids.length) {
-          record.memories = record.memories ?? { recorded: [], consulted: [] };
-          for (const id of consulted.ids) {
-            if (!record.memories.consulted.includes(id)) record.memories.consulted.push(id);
-          }
-        }
         // Layer 7 context compression: the refusal tail that goes back to the model is a log,
         // and a log is mostly noise around the evidence. It is reduced before it is sent, and
         // what it saved is written into the run record.

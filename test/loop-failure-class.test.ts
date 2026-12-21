@@ -72,6 +72,7 @@ test('each gate maps to the class its semantics imply', () => {
     'unrelated-writes': 'policy',
     'bug-diagnosis-evidence': 'defect',
     'ast-structural-verification': 'model',
+    'repeat-failure': 'policy',
   };
   assert.deepEqual(GATE_FAILURE_CLASSES, expected);
 });

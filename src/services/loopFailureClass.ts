@@ -70,6 +70,7 @@ export const GATE_FAILURE_CLASSES: Record<string, LoopFailureClass> = {
   'unrelated-writes': 'policy',
   'bug-diagnosis-evidence': 'defect',
   'ast-structural-verification': 'model',
+  'repeat-failure': 'policy',
 };
 
 /** Non-gate refusal codes (the first token of a thrown message) and the class each denotes. */

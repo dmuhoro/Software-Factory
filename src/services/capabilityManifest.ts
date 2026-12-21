@@ -76,6 +76,13 @@ export const CAPABILITIES: readonly CapabilityEntry[] = [
     proves: 'npm test -- test/loop-failure-class.test.ts',
   },
   {
+    id: 'anti-repeat-gate',
+    title: 'Anti-repeat failure gate',
+    status: 'live',
+    summary: 'A blocking implement.before gate refuses an attempt whose failure signature has already been recorded for this unit — twice in this run, or once after an earlier run warned about it — before any model is called. An old memory alone never blocks a fresh run, and the decision service keeps no second ledger.',
+    proves: 'npm run verify:repeat-failure',
+  },
+  {
     id: 'unrelated-writes-guard',
     title: 'Unrelated-writes guard (shadow)',
     status: 'live',
