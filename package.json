@@ -1,7 +1,7 @@
 {
   "name": "software-factory",
   "private": true,
-  "version": "4.22.0",
+  "version": "4.23.0",
   "type": "module",
   "scripts": {
     "appwrite:check": "tsx scripts/check-appwrite.ts",
@@ -16,6 +16,8 @@
     "verify:deploy-adapter": "bash scripts/verify-deploy-adapter.sh",
     "intake:compile": "tsx scripts/compile-intake.ts",
     "verify:guided-intake": "bash scripts/verify-guided-intake.sh",
+    "contract:compile": "tsx scripts/compile-chamber-contract.ts",
+    "verify:chamber-contract": "bash scripts/verify-chamber-contract.sh",
     "verify:self-hosted-workflow": "bash scripts/verify-self-hosted-workflow.sh",
     "dev": "tsx server.ts",
     "kb:self-test": "node scripts/kb-mcp-server.mjs --self-test",

@@ -1,0 +1,42 @@
+{
+  "schema": "ops-chamber.contract/v1",
+  "id": "OC-2026-0044",
+  "kind": "job",
+  "title": "Consume chamber contracts in Software Factory",
+  "goal": "Add a read-only adapter that validates ops-chamber contracts and compiles accepted job contracts into the guided-intake task document without changing the ledger.",
+  "inputs": [
+    "contracts/job-offer.v1.schema.json",
+    "contracts/examples/job.valid.json",
+    "docs/adr/ADR-022-chamber-contract-adapter.md"
+  ],
+  "acceptance_checks": [
+    "npm run verify:chamber-contract"
+  ],
+  "expected_output": "A named refusal code for every rejected contract and a deterministic task document for every accepted job contract.",
+  "constraints": [
+    "No secret values; credential names only.",
+    "No second writer of the Software Factory ledger."
+  ],
+  "change_type": "feat",
+  "provider": {
+    "id": "ollama",
+    "model": "qwen2.5-coder:3b"
+  },
+  "source": {
+    "repo": "ops-chamber",
+    "branch": "master"
+  },
+  "target": {
+    "repo": "Software-Factory",
+    "branch": "integration/ops-chamber-contract"
+  },
+  "evidence_expectation": {
+    "command": "npm run verify:chamber-contract",
+    "artifact": "contracts/evidence/contract-verification.md"
+  },
+  "commercial": {
+    "currency": "KES",
+    "amount_minor": 0,
+    "state": "not_charged"
+  }
+}

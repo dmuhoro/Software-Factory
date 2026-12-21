@@ -68,6 +68,9 @@ jobs:
       - name: Guided intake compiler gate
         run: npm run verify:guided-intake
 
+      - name: Chamber contract adapter gate
+        run: npm run verify:chamber-contract
+
       - name: Documentation and evidence agreement
         run: npm run verify:docs
 

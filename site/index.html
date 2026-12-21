@@ -249,6 +249,13 @@
     "proves": "npm run verify:guided-intake"
   },
   {
+    "id": "chamber-contract-adapter",
+    "title": "Operator contract adapter (ops-chamber → task document)",
+    "status": "live",
+    "summary": "Read-only adapter that validates a v1 ops-chamber contract and compiles an accepted job into the loop's task-document contract through the same guided-intake compiler and parser. Offer contracts, prices on jobs, foreign origins or targets, inline credentials, placeholders and unsafe checks are refused by name before a document exists. No ledger write, model call, secret, or push authority crosses this boundary.",
+    "proves": "npm run verify:chamber-contract"
+  },
+  {
     "id": "ast-structural-verification",
     "title": "AST structural verification gate (Layer 2)",
     "status": "live",
@@ -368,6 +375,7 @@
     <tr><td>AI eval benchmark harness & regression gate</td><td><span class="ok">live</span></td><td><code>npm run verify:eval</code></td></tr>
     <tr><td>Deploy adapter contract (Railway primary + LocalStack lab seam)</td><td><span class="ok">live</span></td><td><code>npm run verify:deploy-adapter</code></td></tr>
     <tr><td>Guided intake (brief to task document)</td><td><span class="ok">live</span></td><td><code>npm run verify:guided-intake</code></td></tr>
+    <tr><td>Operator contract adapter (ops-chamber → task document)</td><td><span class="ok">live</span></td><td><code>npm run verify:chamber-contract</code></td></tr>
     <tr><td>AST structural verification gate (Layer 2)</td><td><span class="ok">live</span></td><td><code>npm test -- test/ast-structural-gate.test.ts</code></td></tr>
     <tr><td>Cross-run memory (Layer 3)</td><td><span class="ok">live</span></td><td><code>npm test -- test/cross-run-memory.test.ts</code></td></tr>
     <tr><td>Machine-readable security audit (Layer 5)</td><td><span class="ok">live</span></td><td><code>npm test -- test/security-audit.test.ts</code></td></tr>

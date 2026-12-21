@@ -4,6 +4,23 @@ All notable architectural and code modifications are documented here.
 
 ## [Unreleased]
 
+## [4.23.0] - 2026-12-21 — Operator contract adapter, read-only
+
+### Added
+- **Ops-chamber contract adapter (`src/services/chamberContractService.ts`, `npm run contract:compile`).** A private operator layer can hand a v1 contract to this repository as data only. An accepted `kind: job` contract is mapped to a guided brief and compiled through the real `compileBriefToTaskDocument` → `parseTaskDocument` path; the resulting document is byte-identical for identical contract bytes and is re-parsed before it is returned. The adapter never starts a run, writes a ledger, calls a model, grants a secret, checks out a branch, or pushes.
+- **Fail-closed boundary.** Only `Software-Factory@integration/...` is a legal target; `main`, foreign repositories and a foreign chamber origin are refused. Offer contracts, jobs carrying offer fields, prices or non-integer money, inline credential values, placeholders, unsafe or heading-shaped checks, unknown fields and schema drift all publish named `CHAMBER_CONTRACT_*` codes before a document exists. All 15 codes are registered in `src/utils/apiError.ts` and asserted from source.
+- **Real-path gate (`npm run verify:chamber-contract`, `test/chamber-contract.test.ts`).** The accepted fixture compiles twice to identical bytes, passes the loop's own parser, and six CLI negative controls confirm each refusal writes no document. The capability manifest declares `chamber-contract-adapter` live with that command as proof; the operator CLI is `npm run contract:compile -- --contract <file> --out <file>`.
+- **Decision and operator surfaces.** `docs/adr/ADR-022-chamber-contract-adapter.md` records the read-only boundary; README, generated capability/evidence surfaces, and `docs/REAL_WORLD_READY_CHECKLIST.md` now state that the adapter compiles data and does not execute, pay, or approve anything. The self-hosted Linux verification job runs the new credential-free gate.
+
+### Verified
+- `npm run verify:chamber-contract` → `10 passed, 0 failed`; accepted contract digest `a76bc5969a4e81bb3c060001f3a108e39727710bddeba0977ee04cad5c656b7e`, matching the chamber's published fixture.
+- Negative controls: disabling each of six protections (kind, target, money, secret scan, command validation, schema lock) made the real gate exit `1`; the source hash was restored and verified after every case.
+- `npm run verify:guided-intake`, `npm run verify:self-hosted-workflow`, `npm run verify:docs`, `npm run verify`, and `bash scripts/verify-release.sh --pre-release` were re-run after the final documentation render.
+
+### Limits / honesty
+- No runner was online when this release was prepared; the self-hosted workflow gate proves the workflow contract, not that a hosted job has run. Runner registration remains an operator action.
+- No contract has been executed by the loop, no offer has earned money, and no hosted model call or cloud deployment is implied by this adapter.
+
 ## [4.22.0] - 2026-12-17 — Guided intake, constrained (Phase 4)
 
 ### Added

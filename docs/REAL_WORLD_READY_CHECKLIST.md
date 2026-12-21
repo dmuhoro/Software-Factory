@@ -29,6 +29,8 @@ operation, or end-to-end execution for any non-technical job.
   managed cloud runtime owned by this repo.
 - "Do anything end-to-end autonomously" for arbitrary non-technical work. Guided intake
   (Phase 4) compiles a constrained brief into the same gated loop; it does not remove gates.
+- Let an ops-chamber contract execute itself. The adapter (ADR-022) only compiles an accepted
+  `job` into a task document; it does not start a run, write a ledger, grant a secret or push.
 
 ## Golden path (a stranger can follow)
 
@@ -87,6 +89,16 @@ npm run intake:compile -- --brief templates/guided-intake/brief.example.json --p
 
 One brief compiles to exactly one milestone; the compiler removes no gate.
 
+The private ops-chamber emits a v1 contract rather than a brief. On the integration branch the
+same document can be reached by compiling an accepted job contract; the adapter refuses offers,
+prices, foreign targets and credentials by name:
+
+```bash
+npm run contract:compile -- --contract test/fixtures/chamber-contract/job.valid.json --out /tmp/chamber-task.md
+```
+
+This is a compile step, not an execution or an approval.
+
 Expected evidence (all local, durable):
 - exit code `0` when every unit is committed and verified (`1` refused, `2` stuck/blocked, `3` hard stop)
 - a run report under `.data/loop-runs/` (or `--report-dir`)
@@ -109,6 +121,7 @@ npm run verify
 npm run verify:eval              # deterministic eval regression/budget gate
 npm run verify:deploy-adapter    # 4-hook deploy contract, dry-run default, live refusal
 npm run verify:guided-intake     # brief-to-task-document compiler, parser-held, deterministic
+npm run verify:chamber-contract  # ops-chamber job contracts, named refusals, parser-held output
 ```
 
 ### 7. Exercise a deploy adapter (dry-run by default)

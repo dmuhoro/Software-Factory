@@ -360,6 +360,24 @@ const DOMAIN_ERRORS: Readonly<Record<string, DomainRule>> = Object.freeze({
   LOOP_INTAKE_MODEL_REQUIRED: { status: 400, message: 'A registered providerId and model are required; the compiler records them verbatim and never chooses.' },
   LOOP_INTAKE_TYPE_UNKNOWN: { status: 400, message: 'An intake milestone type must be one of feat, fix, docs, refactor, test, chore.' },
   LOOP_INTAKE_DRAFT_INVALID: { status: 422, message: 'The compiled task document was not accepted by the loop parser.' },
+  // Sprint 44 (Phase 5): ops-chamber contract adapter. These are caller-shaped records, so a
+  // bad field is a 400; a contract naming a foreign origin or target is a 403; a document the
+  // loop's own parser would refuse is a 422. Detail stays in the operator log, never in a response.
+  CHAMBER_CONTRACT_REQUIRED: { status: 400, message: 'An ops-chamber contract object is required.' },
+  CHAMBER_CONTRACT_MALFORMED: { status: 400, message: 'The ops-chamber contract contains an invalid or out-of-bounds field.' },
+  CHAMBER_CONTRACT_PLACEHOLDER: { status: 400, message: 'The contract still contains a placeholder, so no work can be inferred from it.' },
+  CHAMBER_CONTRACT_SECRET_VALUE: { status: 400, message: 'The contract carries an inline credential value; only names may cross this boundary.' },
+  CHAMBER_CONTRACT_CHECK_MALFORMED: { status: 400, message: 'A contract check or evidence field is not a safe single-line command.' },
+  CHAMBER_CONTRACT_CHECKS_REQUIRED: { status: 400, message: 'At least one acceptance check is required before work can be gated.' },
+  CHAMBER_CONTRACT_UNKNOWN_FIELD: { status: 400, message: 'The contract contains a field this adapter does not recognise.' },
+  CHAMBER_CONTRACT_REQUIRED_FIELD: { status: 400, message: 'The contract is missing a field required by the v1 shape.' },
+  CHAMBER_CONTRACT_SCHEMA_UNSUPPORTED: { status: 400, message: 'Only the ops-chamber contract v1 schema is supported here.' },
+  CHAMBER_CONTRACT_KIND_NOT_EXECUTABLE: { status: 400, message: 'Only job contracts compile; offer contracts are commercial records.' },
+  CHAMBER_CONTRACT_SOURCE_REFUSED: { status: 403, message: 'The contract origin is not the chamber master this adapter trusts.' },
+  CHAMBER_CONTRACT_TARGET_REFUSED: { status: 403, message: 'The contract target is not an approved Software Factory integration branch.' },
+  CHAMBER_CONTRACT_MONEY_NOT_INTEGER: { status: 400, message: 'Contract money must be an integer number of minor units.' },
+  CHAMBER_CONTRACT_MONEY_UNVERIFIED: { status: 400, message: 'A job contract cannot carry a price or a charge state.' },
+  CHAMBER_CONTRACT_DRAFT_INVALID: { status: 422, message: 'The compiled contract document was not accepted by the loop parser.' },
   // Sprint 27: per-tenant queue isolation. A tenant at its concurrent-run limit is a state
   // precondition, not a broken request: it may retry once a run settles. The status is 409
   // for the same reason LOOP_RUN_ALREADY_ACTIVE is -- the request is valid and the resource

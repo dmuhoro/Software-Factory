@@ -230,6 +230,13 @@ export const CAPABILITIES: readonly CapabilityEntry[] = [
     proves: 'npm run verify:guided-intake',
   },
   {
+    id: 'chamber-contract-adapter',
+    title: 'Operator contract adapter (ops-chamber → task document)',
+    status: 'live',
+    summary: 'Read-only adapter that validates a v1 ops-chamber contract and compiles an accepted job into the loop\'s task-document contract through the same guided-intake compiler and parser. Offer contracts, prices on jobs, foreign origins or targets, inline credentials, placeholders and unsafe checks are refused by name before a document exists. No ledger write, model call, secret, or push authority crosses this boundary.',
+    proves: 'npm run verify:chamber-contract',
+  },
+  {
     id: 'ast-structural-verification',
     title: 'AST structural verification gate (Layer 2)',
     status: 'live',
