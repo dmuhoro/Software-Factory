@@ -1,6 +1,6 @@
 # Sprint 46 — Chamber job intake bridge
 
-**Status:** ready for review · **Date:** 2026-12-22 · **Release:** none (unmerged slice) · **Branch:** `integration/chamber-job-intake`
+**Status:** shipped · **Date:** 2026-12-22 · **Release:** v4.25.0 (`2f737f3`) · **Branch:** `integration/chamber-job-intake` → `main`
 
 ## Goal
 
@@ -33,8 +33,10 @@ writer, and without secrets, money ledgers, or note bodies crossing the boundary
 - `test/chamber-job-intake.test.ts` — 8 cases: bounded unstarted intake, tenant isolation,
   integer-zero money, offer/note refusals, malformed/foreign/unsafe refusals, tenant refusal,
   no run started, no second writer.
-- README (verify list + chamber section), CHANGELOG `[Unreleased]`, this record; named command
-  wired in docs. No version bump, no tag: those ship only with a release decision.
+- README (verify list + chamber section), `capabilityManifest.ts` (`chamber-job-intake` live with
+  `npm run verify:chamber-intake` as proof), `.github/workflows/self-hosted-verify.yml`
+  (credential-free hosted gate), regenerated README/evidence/codebase index, CHANGELOG `[4.25.0]`,
+  and this record. Shipped as `v4.25.0` in Sprint 47.
 
 ## Observed evidence
 
@@ -74,12 +76,11 @@ No test or gate was weakened to go green.
 
 - This records an intake; it does not start a run. The job rests at `IDEA` and entering the
   loop still needs the normal task-document path with its approvals and gates.
-- The existing `chamber-contract.test.ts` CLI case fails in this sandbox on the base tree too
-  (6/7 before and after): the `npx tsx` wrapper cannot open its IPC socket here (`listen
-  EPERM`). The shipped gate keeps the repo-conventional `npx tsx` default; this run executed it
-  via `SF_TSX_CMD="node --import tsx/esm"` with otherwise identical commands. Full `npm test`
-  could not run under the `tsx` CLI here for the same reason; the touched suites ran green
-  through node's own runner with the tsx loader.
+- The initial Muse workspace sandbox blocked the `npx tsx` IPC socket (`listen EPERM`), so that
+  run executed gates via `SF_TSX_CMD="node --import tsx/esm"`. Re-run on the credentialed operator
+  host with the repo-conventional `npm run verify`: `lint`, `knip`, `npm test` **824 passed / 0
+  failed**, `build`, Layer 4 **42/0**, and `npm run verify:chamber-intake` **12/0** all green.
+  The earlier 674/824 result was environmental, not a product defect; no test or gate was weakened.
 - `ops-chamber` was referenced for contract shape only (`contracts/` listing and the shared
   v1 fixture); none of its data, ledgers, notes, or money records were read or copied.
 - No hosted model call, deployment, push, or business traction is claimed or implied.
