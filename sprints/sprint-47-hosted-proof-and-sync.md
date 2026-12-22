@@ -1,6 +1,6 @@
 # Sprint 47 — Hosted verification proof, runner least privilege, and synced main
 
-**Status:** shipped · **Date:** 2026-12-22 · **Release:** v4.25.0 · **Branch:** `integration/chamber-job-intake` → `main`
+**Status:** shipped · **Date:** 2026-12-22 · **Release:** v4.25.1 · **Branch:** `integration/chamber-job-intake` → `main`
 
 ## Goal
 
@@ -28,6 +28,12 @@ incremental work to `main` without destroying divergent local history.
    (`1905ca3`, `b2d2a77`, `1c552bc`, dated 2026-12-14) are preserved on
    `backup/stale-main-sprint36` and pushed to origin; local `main` was reset to `origin/main`.
    Nothing was deleted or force-pushed.
+5. **Hosted dispatch hotfix (`v4.25.1`).** A workflow-level `concurrency` group keyed on
+   `workflow+ref` made the `v4.25.0` dispatch (`51017671878`) sit `pending` for 24+ minutes behind
+   the earlier run's queued Windows job (`50996029183`). Removed the group and pinned the rule in
+   `scripts/verify-self-hosted-workflow.sh` and `test/self-hosted-workflow.test.ts`; both were
+   observed red with the group restored (`8 passed / 1 failed`; `4 passed / 1 failed`) and green
+   once removed (`9/0`; `5/0`).
 
 ## Decision on the stale local `main` commits
 
@@ -50,13 +56,20 @@ Hosted run 50996029183 @ d24ec49 (v4.24.0, main)
   release --pre-release 10/0/0
   Windows 16 GB UI worker (build only): queued — no sf-ui runner online
 
+Hosted dispatch availability defect and fix:
+  run 51017671878 @ 9a7f97c (v4.25.0, main) sat `pending` 24m behind run 50996029183's
+  queued Windows job because of the workflow-level `concurrency` group
+  run 50996029183 cancelled; concurrency group removed in 9035df6 (v4.25.1)
+  negative control: group restored → verify:self-hosted-workflow 8/1, workflow test 4/1
+  restored workflow SHA-256: 7442f7099091822d34417affd04cee59d7b617e2426f48d61f42be244f6fce2e
+
 Local full verification on the release tree:
   npm run verify → lint, knip, npm test 824 passed / 0 failed,
                    build, Layer 4 42 passed / 0 failed
   npm run verify:chamber-intake → 12 passed / 0 failed
   npm run verify:chamber-contract → 10 passed / 0 failed
   npm run verify:repeat-failure → 4 passed / 0 failed
-  npm run verify:self-hosted-workflow → 8 passed / 0 failed
+  npm run verify:self-hosted-workflow → 9 passed / 0 failed
   npm run verify:docs → 7 passed / 0 failed
   bash scripts/verify-release.sh --pre-release → 10 passed / 0 failed / 0 skipped
   npm run verify:secrets and git diff --check → clean

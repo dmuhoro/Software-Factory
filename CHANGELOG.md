@@ -2,6 +2,19 @@
 
 All notable architectural and code modifications are documented here.
 
+## [4.25.1] - 2026-12-22 — Hosted dispatch unblocked
+
+### Fixed
+
+- **Hosted workflow dispatches no longer block behind an offline Windows runner.** The workflow-level
+  `concurrency` group keyed on `workflow+ref` left `self-hosted-verify.yml` dispatches `pending`
+  indefinitely while an earlier run's `sf-ui` Windows job stayed queued (no Windows runner online),
+  which prevented verifying `v4.25.0` on the labelled Linux runner (`51017671878`). Removed the
+  group; `npm run verify:self-hosted-workflow` (`9 passed / 0 failed`) and
+  `test/self-hosted-workflow.test.ts` (`5 passed / 0 failed`) now pin this rule. Both were observed
+  failing with the concurrency group restored, then green once removed. Recorded in
+  `sprints/sprint-47-hosted-proof-and-sync.md`.
+
 ## [4.25.0] - 2026-12-22 — Chamber job intake, hosted proof, runner least privilege
 
 ### Added
