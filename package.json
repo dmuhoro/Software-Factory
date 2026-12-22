@@ -18,6 +18,8 @@
     "verify:guided-intake": "bash scripts/verify-guided-intake.sh",
     "contract:compile": "tsx scripts/compile-chamber-contract.ts",
     "verify:chamber-contract": "bash scripts/verify-chamber-contract.sh",
+    "intake:record-chamber": "tsx scripts/record-chamber-intake.ts",
+    "verify:chamber-intake": "bash scripts/verify-chamber-intake.sh",
     "verify:repeat-failure": "bash scripts/verify-repeat-failure.sh",
     "verify:self-hosted-workflow": "bash scripts/verify-self-hosted-workflow.sh",
     "dev": "tsx server.ts",
