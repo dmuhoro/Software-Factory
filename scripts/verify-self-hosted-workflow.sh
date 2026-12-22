@@ -64,6 +64,11 @@ if grep -qE '^\s*(push|pull_request):' "$WF"; then
 else
   ok "no automatic trigger sends untrusted code to the runner"
 fi
+if ! grep -qE '^\s*concurrency:\s*$' "$WF"; then
+  ok "no workflow-level concurrency group blocks a later dispatch"
+else
+  bad "dispatch availability" "a workflow-level concurrency group holds new runs pending behind a queued Windows job"
+fi
 
 echo "═══ RUNNER-3  required gates are present ═══"
 GATES=("npm ci" "npm run lint" "npm run knip" "npm run verify:eval" "npm run verify:deploy-adapter" "npm run verify:guided-intake" "npm run verify:chamber-contract" "npm run verify:chamber-intake" "npm run verify:repeat-failure" "npm run verify:docs" "npm run verify:secrets" "verify-release.sh --pre-release" "bwrap --version" "npm run build")

@@ -48,6 +48,15 @@ test('self-hosted workflow runs only credential-free gates, with a fail-closed s
   assert.equal(windows.includes('verify:eval'), false);
 });
 
+test('a queued Windows job cannot block a later Linux verification dispatch', () => {
+  const wf = fs.readFileSync(workflowPath, 'utf8');
+  assert.equal(
+    /^\s*concurrency:\s*$/m.test(wf),
+    false,
+    'a workflow-level concurrency group keyed on ref holds every new dispatch pending behind an offline sf-ui runner',
+  );
+});
+
 test('actionlint config and runbook name the operator topology', () => {
   const config = fs.readFileSync(configPath, 'utf8');
   assert.match(config, /sf-verify/);

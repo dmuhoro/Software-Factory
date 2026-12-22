@@ -14,9 +14,11 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+# No workflow-level concurrency group: this workflow is manual-only and credential-free, and the
+# Windows job can stay queued indefinitely when no sf-ui runner is online. A shared group keyed
+# only on workflow+ref left every later dispatch `pending` forever behind that queued job, so a
+# new commit could not be verified on the operator runner. The labelled runner still serialises
+# jobs it actually claims; dispatches no longer block one another.
 
 jobs:
   linux-control-plane:
