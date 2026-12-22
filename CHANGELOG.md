@@ -12,7 +12,10 @@ All notable architectural and code modifications are documented here.
   which prevented verifying `v4.25.0` on the labelled Linux runner (`51017671878`). Removed the
   group; `npm run verify:self-hosted-workflow` (`9 passed / 0 failed`) and
   `test/self-hosted-workflow.test.ts` (`5 passed / 0 failed`) now pin this rule. Both were observed
-  failing with the concurrency group restored, then green once removed. Recorded in
+  failing with the concurrency group restored, then green once removed. Hosted run
+  `51025380776` on `main` @ `e945d3a` then confirmed the fix: the Linux control-plane job
+  (`157535566149`) **succeeded** on `sf-linux-verify` with `chamber-intake 12/0` and
+  `self-hosted-workflow 9/0` (Windows `sf-ui` job still queued). Recorded in
   `sprints/sprint-47-hosted-proof-and-sync.md`.
 
 ## [4.25.0] - 2026-12-22 — Chamber job intake, hosted proof, runner least privilege

@@ -63,6 +63,14 @@ Hosted dispatch availability defect and fix:
   negative control: group restored → verify:self-hosted-workflow 8/1, workflow test 4/1
   restored workflow SHA-256: 7442f7099091822d34417affd04cee59d7b617e2426f48d61f42be244f6fce2e
 
+Final hosted proof after the fix (run 51025380776 @ e945d3a, v4.25.1, main):
+  Linux control plane (credential-free gates) — success on sf-linux-verify
+  job 157535566149, 09:43:55Z–09:52:59Z
+  bwrap preflight passed; workflow gate 9/0; eval 3/0; deploy-adapter 6/0
+  guided-intake 8/0; chamber-contract 10/0; chamber-intake 12/0; anti-repeat 4/0
+  docs 7/0; secrets passed; release --pre-release 10/0/0
+  Windows 16 GB UI worker (build only): queued — no sf-ui runner online
+
 Local full verification on the release tree:
   npm run verify → lint, knip, npm test 824 passed / 0 failed,
                    build, Layer 4 42 passed / 0 failed
