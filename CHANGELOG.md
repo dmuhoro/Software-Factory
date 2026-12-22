@@ -2,11 +2,24 @@
 
 All notable architectural and code modifications are documented here.
 
-## [Unreleased]
+## [4.25.0] - 2026-12-22 — Chamber job intake, hosted proof, runner least privilege
 
 ### Added
 
-- **Chamber job intake bridge (`src/services/chamberJobIntakeService.ts`, `scripts/record-chamber-intake.ts`, `npm run verify:chamber-intake`).** An accepted `kind: job` ops-chamber contract now records one bounded execution intake — a single `IDEA` job in the factory's own ledger through the existing `FactoryJobService` writer — carrying only the contract id, sha256, source/target refs, provider names, and integer `0` / `not_charged` money as evidence, plus the parser-held task document. No run starts, no model is called, no second ledger is added. Offer, priced, fractional-money, note-carrying, malformed, foreign, and tenant-less contracts are refused by name and record nothing.
+- **Chamber job intake bridge (`src/services/chamberJobIntakeService.ts`, `scripts/record-chamber-intake.ts`, `npm run verify:chamber-intake`).** An accepted `kind: job` ops-chamber contract now records one bounded execution intake — a single `IDEA` job in the factory's own ledger through the existing `FactoryJobService` writer — carrying only the contract id, sha256, source/target refs, provider names, and integer `0` / `not_charged` money as evidence, plus the parser-held task document. No run starts, no model is called, no second ledger is added. Offer, priced, fractional-money, note-carrying, malformed, foreign, and tenant-less contracts are refused by name and record nothing. The adapter gained additive draft fields only; its validation is unchanged. Recorded in `sprints/sprint-46-chamber-job-intake.md`.
+- **Live capability and hosted CI wiring.** `chamber-job-intake` is declared in `src/services/capabilityManifest.ts` with `npm run verify:chamber-intake` as proof, so the README, evidence page and API agree. The credential-free gate was added to the self-hosted Linux workflow (`self-hosted-verify.yml`) with its contract tests pinned.
+- **Least-privilege Actions runner helper (`deploy/host/rehome-actions-runner.sh`, `docs/SELF_HOSTED_RUNNER_RUNBOOK.md` §2b).** A fail-closed `--check` and a `sudo`-only re-home path move an existing Actions runner registration onto a dedicated unprivileged `sfci` system account without a new token or secret handling (ADR-014 §2).
+
+### Verified
+
+- `npm run verify:chamber-intake` → `12 passed, 0 failed`: accepted job records one `IDEA` intake with byte-identical parser-held document; offer, over-budget, fractional-money, note-body, malformed-check, missing-field and blank-tenant contracts each refuse by name, record no job and write no document. Negative controls: tenant gate removed → `7/1`; validation bypassed → `5/3`; source hash restored and verified (`b1c2a14e…`).
+- Full `npm run verify` → `lint`, `knip`, `npm test` **824 passed / 0 failed**, `build`, Layer 4 **42 passed / 0 failed**. Named gates: docs `7/0`, chamber-contract `10/0`, chamber-intake `12/0`, guided-intake `8/0`, repeat-failure `4/0`, self-hosted-workflow `8/0`, secrets and argv-leak control, release `--pre-release` `10/0/0`, `git diff --check` clean.
+- **Hosted default-branch proof:** `v4.24.0` (`d24ec49`) fast-forwarded to `main`; `self-hosted-verify.yml` run `50996029183` on `main`, Linux control-plane job `157437627400` **succeeded** on `sf-linux-verify` (bwrap preflight, workflow `8/0`, eval `3/0`, deploy-adapter `6/0`, guided-intake `8/0`, chamber-contract `10/0`, anti-repeat `4/0`, docs `7/0`, secrets, release `10/0/0`). Recorded in `sprints/sprint-47-hosted-proof-and-sync.md`.
+
+### Limits / honesty
+
+- The intake rests at `IDEA`; entering the loop still needs the normal task-document path with its approvals and gates. No run, model call, payment, push, or business traction is claimed.
+- Runner re-home under `sfci` is **operator-blocked on interactive `sudo`** (`sudo -n true` requires authentication here). `bash deploy/host/rehome-actions-runner.sh --check` fails closed at `1 passed, 6 failed` (exit 1): `sfci` missing, listener and runner directory still owned by the operator login, no `User=sfci` systemd unit. Owner: operator. Hosted Windows `sf-ui` job remains queued (no Windows runner online).
 
 ## [4.24.0] - 2026-12-21 — Anti-repeat gate, blocking
 
