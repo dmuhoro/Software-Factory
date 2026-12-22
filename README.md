@@ -86,6 +86,7 @@ npm run verify:preview-plane # 6 checks: ephemeral worktree + dev server session
 npm run verify:bug-detective # 7 checks: advisory diagnosis, deterministic output
 npm run verify:observability # read-only metrics/health views, blocked capabilities name owners
 npm run verify:chamber-contract # ops-chamber job contracts, named refusals, parser-held output
+npm run verify:chamber-intake   # accepted chamber jobs record one bounded IDEA intake, refusals record nothing
 npm run verify:repeat-failure   # repeated recorded failures refused before a model call
 
 python3 scripts/verify-k8s.py   # 57 manifest assertions
@@ -122,6 +123,15 @@ placeholders and unsafe checks by name. It is read-only: no ledger write, model 
 deploy or run starts here. The boundary and its decision are recorded in
 [ADR-022](docs/adr/ADR-022-chamber-contract-adapter.md); `npm run verify:chamber-contract` proves
 it on the real CLI/service path.
+
+An accepted job can then become a bounded execution intake without executing anything:
+`src/services/chamberJobIntakeService.ts` reuses the same adapter and records one `IDEA` job
+in the factory's own ledger — title, goal, allow-listed checks, and evidence carrying only the
+contract id, digest, refs, provider names, and integer `0` / `not_charged` money — through the
+existing writer. Offers, priced jobs, note bodies, and unknown fields are refused by name and
+record nothing; entering the loop still needs the normal task-document path with its approvals
+and gates. `npm run verify:chamber-intake` proves the recording and the refusals on the real
+CLI/service path.
 
 The loop now refuses to pay twice for the same recorded mistake. At `implement.before` — the
 last boundary before a model is dialled — `repeat-failure` blocks an attempt when two prior

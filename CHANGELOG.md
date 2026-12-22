@@ -4,6 +4,10 @@ All notable architectural and code modifications are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **Chamber job intake bridge (`src/services/chamberJobIntakeService.ts`, `scripts/record-chamber-intake.ts`, `npm run verify:chamber-intake`).** An accepted `kind: job` ops-chamber contract now records one bounded execution intake — a single `IDEA` job in the factory's own ledger through the existing `FactoryJobService` writer — carrying only the contract id, sha256, source/target refs, provider names, and integer `0` / `not_charged` money as evidence, plus the parser-held task document. No run starts, no model is called, no second ledger is added. Offer, priced, fractional-money, note-carrying, malformed, foreign, and tenant-less contracts are refused by name and record nothing.
+
 ## [4.24.0] - 2026-12-21 — Anti-repeat gate, blocking
 
 ### Added
