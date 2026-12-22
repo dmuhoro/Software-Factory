@@ -120,6 +120,13 @@ export interface ChamberContractDraft {
   model: string;
   source: RepoRef;
   target: RepoRef;
+  /** The validated work statement, carried so an intake bridge can record it without re-reading the contract. */
+  goal: string;
+  /** The allow-listed acceptance commands; the intake records them as the job's criteria. */
+  acceptanceChecks: string[];
+  expectedOutput?: string;
+  /** Always `amount_minor: 0` / `not_charged` here — the adapter refuses anything else above. */
+  commercial: Commercial;
 }
 
 function fail(code: string, detail?: string): Error {
@@ -390,5 +397,9 @@ export function compileChamberContract(raw: unknown): ChamberContractDraft {
     model: draft.model,
     source: contract.source,
     target: contract.target,
+    goal: contract.goal,
+    acceptanceChecks: contract.acceptance_checks,
+    ...(contract.expected_output === undefined ? {} : { expectedOutput: contract.expected_output }),
+    commercial: contract.commercial,
   };
 }
