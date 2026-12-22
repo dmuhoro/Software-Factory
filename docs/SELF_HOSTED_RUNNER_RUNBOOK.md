@@ -68,6 +68,29 @@ gate silently runs unsandboxed. If the distro restricts unprivileged user namesp
 the host (`kernel.apparmor_restrict_unprivileged_userns=0` on Ubuntu 24.04) or decline to run the
 job; do not remove the preflight.
 
+### 2b. Least-privilege runner account (ADR-014 §2)
+
+ADR-014 §2 requires a dedicated unprivileged account for code execution. The loop's executor host
+is provisioned by `deploy/host/provision-executor-host.sh`; the GitHub Actions verification runner
+is re-homed onto its own unprivileged account with `deploy/host/rehome-actions-runner.sh`. Running
+a verification runner as the operator's login account gives a compromised workflow step the
+operator's shell environment, so treat that as an open host-hardening item until the check below
+passes.
+
+```bash
+# Read-only status on the runner host (no root needed; exits 1 until re-homed)
+bash deploy/host/rehome-actions-runner.sh --check --runner-dir <actions-runner-dir>
+
+# Operator action, with sudo, on the runner host: creates 'sfci' (system, nologin, no sudo),
+# transfers runner directory ownership, and reinstalls the systemd unit as that account
+# using the existing registration — no new token, no secret value is read or stored.
+sudo bash deploy/host/rehome-actions-runner.sh --runner-dir <actions-runner-dir>
+```
+
+The `--check` mode fails closed: a missing account, a privileged group, a root or operator-owned
+listener, or a unit without `User=sfci` makes it exit 1. Re-dispatch `self-hosted-verify.yml`
+after re-homing to prove the labelled runner still claims and passes the Linux control-plane job.
+
 ## 3. Tailscale and LAN (operator action)
 
 ```bash
