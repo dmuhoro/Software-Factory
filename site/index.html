@@ -263,6 +263,13 @@
     "proves": "npm run verify:chamber-contract"
   },
   {
+    "id": "chamber-job-intake",
+    "title": "Chamber job intake bridge (contract → bounded IDEA job)",
+    "status": "live",
+    "summary": "Validates an ops-chamber kind:job contract through the read-only adapter and records one bounded IDEA intake in the factory's own job ledger through FactoryJobService — the existing single writer — with contract identity, refs, provider names, integer 0 / not_charged money and the parser-held task document. No run starts, no model is called, and no second ledger is added. Offers, priced or fractional money, note bodies, malformed checks and blank tenants are refused by name and record nothing.",
+    "proves": "npm run verify:chamber-intake"
+  },
+  {
     "id": "ast-structural-verification",
     "title": "AST structural verification gate (Layer 2)",
     "status": "live",
@@ -384,6 +391,7 @@
     <tr><td>Deploy adapter contract (Railway primary + LocalStack lab seam)</td><td><span class="ok">live</span></td><td><code>npm run verify:deploy-adapter</code></td></tr>
     <tr><td>Guided intake (brief to task document)</td><td><span class="ok">live</span></td><td><code>npm run verify:guided-intake</code></td></tr>
     <tr><td>Operator contract adapter (ops-chamber → task document)</td><td><span class="ok">live</span></td><td><code>npm run verify:chamber-contract</code></td></tr>
+    <tr><td>Chamber job intake bridge (contract → bounded IDEA job)</td><td><span class="ok">live</span></td><td><code>npm run verify:chamber-intake</code></td></tr>
     <tr><td>AST structural verification gate (Layer 2)</td><td><span class="ok">live</span></td><td><code>npm test -- test/ast-structural-gate.test.ts</code></td></tr>
     <tr><td>Cross-run memory (Layer 3)</td><td><span class="ok">live</span></td><td><code>npm test -- test/cross-run-memory.test.ts</code></td></tr>
     <tr><td>Machine-readable security audit (Layer 5)</td><td><span class="ok">live</span></td><td><code>npm test -- test/security-audit.test.ts</code></td></tr>

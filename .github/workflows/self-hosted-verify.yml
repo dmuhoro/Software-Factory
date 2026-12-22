@@ -71,6 +71,9 @@ jobs:
       - name: Chamber contract adapter gate
         run: npm run verify:chamber-contract
 
+      - name: Chamber job intake gate
+        run: npm run verify:chamber-intake
+
       - name: Anti-repeat failure gate
         run: npm run verify:repeat-failure
 

@@ -244,6 +244,13 @@ export const CAPABILITIES: readonly CapabilityEntry[] = [
     proves: 'npm run verify:chamber-contract',
   },
   {
+    id: 'chamber-job-intake',
+    title: 'Chamber job intake bridge (contract → bounded IDEA job)',
+    status: 'live',
+    summary: 'Validates an ops-chamber kind:job contract through the read-only adapter and records one bounded IDEA intake in the factory\'s own job ledger through FactoryJobService — the existing single writer — with contract identity, refs, provider names, integer 0 / not_charged money and the parser-held task document. No run starts, no model is called, and no second ledger is added. Offers, priced or fractional money, note bodies, malformed checks and blank tenants are refused by name and record nothing.',
+    proves: 'npm run verify:chamber-intake',
+  },
+  {
     id: 'ast-structural-verification',
     title: 'AST structural verification gate (Layer 2)',
     status: 'live',
