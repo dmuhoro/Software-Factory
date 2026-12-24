@@ -2,6 +2,21 @@
 
 All notable architectural and code modifications are documented here.
 
+## [Unreleased — Sprint 48: v4.25.1 governed job proof] — 2026-12-24
+
+- **One real credential-free governed job on existing `v4.25.1` machinery:** `npm run
+  verify:chamber-intake` recorded one bounded `IDEA` intake (`job_c102835aa8af8ac2ad00`)
+  through the existing `FactoryJobService` writer, emitted a task document accepted by the
+  loop's parser, and asserted 8 named fail-closed refusals (12 passed / 0 failed, no second
+  writer, model, or shell). No new gates, schema changes, or features.
+- **Full release-line verification green:** `npm run verify` — `lint`, `knip`, `npm test`
+  825 passed / 0 failed, `build`, Layer 4 durable tenancy 42 passed / 0 failed;
+  `npm run verify:docs` 7 passed / 0 failed. Evidence:
+  `docs/evidence/2026-12-24-v4251-governed-job.md`,
+  `sprints/sprint-48-v4251-governed-job-proof.md`.
+- **Honest boundary:** model-driven `ExecutionLoopService.run` remains credential-gated
+  (ADR-011), and hosted `sf-linux-verify` / Windows `sf-ui` runners are offline.
+
 ## [4.25.1] - 2026-12-22 — Hosted dispatch unblocked
 
 ### Fixed
